@@ -1,8 +1,49 @@
 import { formatTime, staleNotice } from '../../utils/freshness'
+import { describeWarning, regionWarnings } from '../../utils/warnings'
 import { describeWind } from '../../utils/windUtils'
 
+// A warning in effect stands out more than a watch
+const WARNING_STYLES = {
+  in_effect: { border: '1px solid #b91c1c', background: '#fee2e2', color: '#7f1d1d' },
+  watch: { border: '1px solid #b45309', background: '#fef3c7', color: '#78350f' }
+}
+
 /**
- * Displays wind, waves, and visibility from weather data.
+ * A region's active Marine warnings, each linking to Environment Canada.
+ */
+function WarningList({ warnings }) {
+  if (warnings.length === 0) return null
+
+  return (
+    <ul aria-label="Marine warnings" style={{ listStyle: 'none', margin: '0 0 0.3rem 0', padding: 0 }}>
+      {warnings.map((warning) => (
+        <li
+          key={`${warning.kind}-${warning.status}-${warning.whole_lake}`}
+          style={{
+            ...WARNING_STYLES[warning.status],
+            margin: '0 0 0.2rem 0',
+            padding: '0.25rem 0.4rem',
+            borderRadius: 4,
+            fontWeight: 600
+          }}
+        >
+          {describeWarning(warning)}
+          {warning.link && (
+            <>
+              {' · '}
+              <a href={warning.link} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>
+                Details
+              </a>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * Displays Marine warnings, wind, waves, and visibility from weather data.
  */
 function WeatherPanel({ data, loading, error }) {
   if (loading) return <div className="weather-panel">Loading weather…</div>
@@ -50,6 +91,8 @@ function WeatherPanel({ data, loading, error }) {
             <h4 style={{ margin: '0 0 0.3rem 0', fontSize: '0.95rem' }}>
               {conditions.region.name}
             </h4>
+            <WarningList warnings={regionWarnings(conditions)} />
+
             <p style={{ margin: '0.15rem 0' }}><strong>Wind:</strong> {describeWind(conditions.wind)}</p>
             <p style={{ margin: '0.15rem 0' }}><strong>Wave Height:</strong> {conditions.peak_wave_height_m != null ? `${conditions.peak_wave_height_m} m` : 'N/A'}</p>
             <p style={{ margin: '0.15rem 0' }}><strong>Visibility:</strong> {conditions.visibility ?? 'N/A'}</p>

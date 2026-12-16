@@ -2,6 +2,8 @@
 
 Every region is always present, western first. A value the Bulletins did not
 give us is Unknown or null. Wind is named by the direction it blows from.
+warnings are the region's Marine warnings that are in effect or a watch,
+including Whole-lake ones, most urgent first. Ended warnings are left out.
 updated_at is when Environment Canada last changed the newest feed we read.
 checked_at is when we last read and saved the feed, and decides whether the
 conditions are stale.
@@ -9,10 +11,26 @@ conditions are stale.
 
 from datetime import datetime, timedelta
 
-from weather_tracker.bulletin_interpretation import Region, ReportType, WindState
+from weather_tracker.bulletin_interpretation import (
+    Region,
+    ReportType,
+    WarningStatus,
+    WindState,
+)
 from weather_tracker.models import WeatherReport
 
 STALE_AFTER = timedelta(hours=2)
+
+# Most urgent first. Wind warnings by strength, then the other hazards.
+_WARNING_ORDER = [
+    ReportType.STORM_WARNING,
+    ReportType.GALE_WARNING,
+    ReportType.STRONG_WIND_WARNING,
+    ReportType.SQUALL_WARNING,
+    ReportType.FREEZING_SPRAY_WARNING,
+    ReportType.ICE_PRESSURE_WARNING,
+]
+_SHOWN_STATUSES = [WarningStatus.IN_EFFECT, WarningStatus.WATCH]
 
 _REGION_NAMES = {
     Region.WESTERN_LAKE_SUPERIOR: "Western Lake Superior",
@@ -49,4 +67,36 @@ def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) 
         },
         "peak_wave_height_m": waves.max_wave_height_m if waves else None,
         "visibility": forecast.visibility_text if forecast else None,
+        "warnings": _active_warnings(region, reports),
+    }
+
+
+def _active_warnings(region: Region, reports: list[WeatherReport]) -> list[dict]:
+    active = [
+        r
+        for r in reports
+        if r.report_type in _WARNING_ORDER
+        and r.warning_status in _SHOWN_STATUSES
+        and r.region in (region, Region.WHOLE_LAKE)
+    ]
+    # A watch is less urgent than any warning in effect
+    active.sort(
+        key=lambda r: (
+            _SHOWN_STATUSES.index(r.warning_status),
+            _WARNING_ORDER.index(r.report_type),
+        )
+    )
+    return [_warning(r) for r in active]
+
+
+def _warning(report: WeatherReport) -> dict:
+    kind = ReportType(report.report_type)
+    level = "watch" if report.warning_status == WarningStatus.WATCH else "warning"
+    hazard = kind.value.removesuffix("_WARNING").replace("_", " ").capitalize()
+    return {
+        "kind": kind.value,
+        "name": f"{hazard} {level}",
+        "status": report.warning_status,
+        "whole_lake": report.region == Region.WHOLE_LAKE,
+        "link": report.link,
     }
