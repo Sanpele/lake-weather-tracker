@@ -1,0 +1,15 @@
+[tool.ruff]
+target-version = "py313"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+# Ruff's defaults, plus import sorting, upgrades to modern syntax, likely bugs,
+# and type hints on every function's arguments and return value
+extend-select = ["I", "UP", "B", "ANN"]
+ignore = [
+    # Any is allowed: one level of hints is the goal, not exact types everywhere
+    "ANN401",
+    # Django and DRF configure classes with list attributes, such as permission_classes
+    "RUF012",
+]
+

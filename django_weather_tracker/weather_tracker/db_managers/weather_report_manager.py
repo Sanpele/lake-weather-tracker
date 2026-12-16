@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime
 
 from django.db import transaction
 from django.db.models import Max
@@ -8,8 +9,7 @@ from weather_tracker.models import FeedCheck, WeatherReport
 
 
 class WeatherReportManager:
-
-    def __init__(self):
+    def __init__(self) -> None:
         self.logger = logging.getLogger()
 
     def save_list(self, weather_report_list: list[WeatherReport]) -> tuple[int, int]:
@@ -34,11 +34,11 @@ class WeatherReportManager:
             pk=1, defaults={"checked_at": timezone.now()}
         )
 
-    def last_feed_check(self):
+    def last_feed_check(self) -> datetime | None:
         check = FeedCheck.objects.filter(pk=1).first()
         return check.checked_at if check else None
 
-    def get_latest_weather_reports(self):
+    def get_latest_weather_reports(self) -> list[WeatherReport]:
         """The Bulletins in the newest feed we read."""
         newest_feed = WeatherReport.objects.aggregate(newest=Max("last_seen_at"))[
             "newest"

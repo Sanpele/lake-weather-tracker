@@ -1,5 +1,6 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from io import StringIO
+from typing import Any
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -7,11 +8,11 @@ from django.test import TestCase
 
 from weather_tracker.models import WeatherReport
 
-PUBLISHED = datetime(2026, 6, 16, 14, 30, tzinfo=timezone.utc)
+PUBLISHED = datetime(2026, 6, 16, 14, 30, tzinfo=UTC)
 ISSUE_LINE = "<br/>Issued 10:30  AM EDT 16 June 2026"
 
 
-def stored_report(title, text, **fields):
+def stored_report(title: str, text: str, **fields: Any) -> WeatherReport:
     defaults = {
         "region": "undefined",
         "report_type": "undefined",
@@ -28,15 +29,15 @@ def stored_report(title, text, **fields):
     return WeatherReport.objects.create(**{**defaults, **fields})
 
 
-def repair(*args):
+def repair(*args: str) -> str:
     output = StringIO()
     call_command("reinterpret_bulletins", *args, stdout=output)
     return output.getvalue()
 
 
 class TestReinterpretBulletins(TestCase):
+    def bad_wave_report(self) -> WeatherReport:
 
-    def bad_wave_report(self):
         return stored_report(
             "Waves for Today - Eastern Lake Superior",
             "Waves 1 metre.",
@@ -45,7 +46,7 @@ class TestReinterpretBulletins(TestCase):
             max_wave_height_m=2026.0,
         )
 
-    def test_default_run__reports_changes_without_saving(self):
+    def test_default_run__reports_changes_without_saving(self) -> None:
         report = self.bad_wave_report()
 
         output = repair()
@@ -55,7 +56,7 @@ class TestReinterpretBulletins(TestCase):
         self.assertIn("Dry run", output)
         self.assertIn("max_wave_height_m: 1", output)
 
-    def test_apply__repairs_waves_wind_and_warnings(self):
+    def test_apply__repairs_waves_wind_and_warnings(self) -> None:
         waves = self.bad_wave_report()
         forecast = stored_report(
             "Forecast for Today - Eastern Lake Superior",
@@ -79,7 +80,7 @@ class TestReinterpretBulletins(TestCase):
         self.assertEqual(warning.warning_status, "in_effect")
         self.assertEqual(warning.region, "whole_lake_superior")
 
-    def test_second_apply__changes_nothing(self):
+    def test_second_apply__changes_nothing(self) -> None:
         self.bad_wave_report()
         repair("--apply")
 
@@ -87,7 +88,8 @@ class TestReinterpretBulletins(TestCase):
 
         self.assertIn("Rows to change: 0", output)
 
-    def conflicting_reports(self):
+    def conflicting_reports(self) -> WeatherReport:
+
         title = "STRONG WIND WARNING IN EFFECT, Eastern Lake Superior"
         old = stored_report(title, "", region="eastern_lake_superior")
         stored_report(
@@ -99,14 +101,14 @@ class TestReinterpretBulletins(TestCase):
         )
         return old
 
-    def test_conflict__is_listed_in_dry_run(self):
+    def test_conflict__is_listed_in_dry_run(self) -> None:
         self.conflicting_reports()
 
         output = repair()
 
         self.assertIn("Conflicts: 1", output)
 
-    def test_conflict__aborts_apply_and_changes_nothing(self):
+    def test_conflict__aborts_apply_and_changes_nothing(self) -> None:
         old = self.conflicting_reports()
         waves = self.bad_wave_report()
 

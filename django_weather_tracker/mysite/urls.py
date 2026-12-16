@@ -18,7 +18,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from weather_tracker.views import WeatherForecastView, DailyWeatherReportView
+from weather_tracker.views import DailyWeatherReportView, WeatherForecastView
 
 urlpatterns = [
     path("admin/", admin.site.urls),

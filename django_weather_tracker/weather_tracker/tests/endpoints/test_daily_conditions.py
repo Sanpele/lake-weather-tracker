@@ -3,13 +3,12 @@ from unittest.mock import patch
 from django.db import OperationalError
 
 from weather_tracker.models import WeatherReport
-from weather_tracker.tests.testing_mocks import valid_weather_api_response
 from weather_tracker.tests.endpoints.helpers import WeatherEndpointTestCase, feed
+from weather_tracker.tests.testing_mocks import valid_weather_api_response
 
 
 class TestDailyConditions(WeatherEndpointTestCase):
-
-    def test_real_feed__gives_each_regions_conditions(self):
+    def test_real_feed__gives_each_regions_conditions(self) -> None:
         self.ingest(valid_weather_api_response)
 
         western, eastern = self.daily_conditions()
@@ -33,7 +32,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
         self.assertEqual(western["region"]["id"], "western_lake_superior")
         self.assertEqual(western["wind"]["from_direction"], "northwest")
 
-    def test_region_with_no_reports__is_present_and_unknown(self):
+    def test_region_with_no_reports__is_present_and_unknown(self) -> None:
         self.ingest(
             feed(
                 ("Forecast for Today - Eastern Lake Superior", "Wind west 10 knots."),
@@ -61,7 +60,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
             },
         )
 
-    def test_no_stored_reports__gives_both_regions_and_no_update_time(self):
+    def test_no_stored_reports__gives_both_regions_and_no_update_time(self) -> None:
         response = self.client.get("/weather-report/").json()
 
         self.assertIsNone(response["updated_at"])
@@ -70,14 +69,14 @@ class TestDailyConditions(WeatherEndpointTestCase):
             ["western_lake_superior", "eastern_lake_superior"],
         )
 
-    def test_updated_at__is_the_feeds_update_time_in_utc(self):
+    def test_updated_at__is_the_feeds_update_time_in_utc(self) -> None:
         self.ingest(valid_weather_api_response)
 
         response = self.client.get("/weather-report/").json()
 
         self.assertEqual(response["updated_at"], "2026-02-16T15:26:57Z")
 
-    def test_visibility__comes_from_the_forecast(self):
+    def test_visibility__comes_from_the_forecast(self) -> None:
         self.ingest(
             feed(
                 (
@@ -92,7 +91,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
 
         self.assertEqual(eastern["visibility"], "1 mile or less in fog")
 
-    def test_light_and_variable_wind__keep_their_state(self):
+    def test_light_and_variable_wind__keep_their_state(self) -> None:
         self.ingest(
             feed(
                 ("Forecast for Today - Eastern Lake Superior", "Wind light tonight."),
@@ -110,7 +109,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
         self.assertEqual(western["wind"]["state"], "variable")
         self.assertEqual(western["wind"]["speed_knots"], 10.0)
 
-    def test_whole_lake_warning__gets_no_card_and_does_not_crash(self):
+    def test_whole_lake_warning__gets_no_card_and_does_not_crash(self) -> None:
         self.ingest(
             feed(
                 ("STRONG WIND WARNING IN EFFECT, Lake Superior", ""),
@@ -123,7 +122,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
             ["western_lake_superior", "eastern_lake_superior"],
         )
 
-    def test_region_missing_a_forecast__is_unknown_and_keeps_its_waves(self):
+    def test_region_missing_a_forecast__is_unknown_and_keeps_its_waves(self) -> None:
         self.ingest(
             feed(
                 ("Waves for Today - Western Lake Superior", "Waves 2 metres."),
@@ -137,7 +136,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
         self.assertIsNone(western["wind"]["speed_knots"])
         self.assertEqual(western["peak_wave_height_m"], 2.0)
 
-    def test_failed_database_read__is_a_503(self):
+    def test_failed_database_read__is_a_503(self) -> None:
         with patch.object(
             WeatherReport.objects, "aggregate", side_effect=OperationalError
         ):

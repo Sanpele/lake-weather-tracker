@@ -5,8 +5,7 @@ from weather_tracker.tests.bulletins.helpers import REAL_BULLETINS, WAVES_TITLE
 
 
 class TestWaveBulletins(SimpleTestCase):
-
-    def test_real_wave_bulletins__give_peak_height(self):
+    def test_real_wave_bulletins__give_peak_height(self) -> None:
         for bulletin in REAL_BULLETINS["waves"]:
             with self.subTest(text=bulletin["text"][:70]):
                 conditions = interpret_bulletin(bulletin["title"], bulletin["text"])
@@ -16,14 +15,14 @@ class TestWaveBulletins(SimpleTestCase):
                     conditions.peak_wave_height_m, bulletin["expected_peak_m"]
                 )
 
-    def test_peak_height__includes_except_clause(self):
+    def test_peak_height__includes_except_clause(self) -> None:
         conditions = interpret_bulletin(
             WAVES_TITLE, "Waves 1 to 1.5 metres except 2 over northern sections."
         )
 
         self.assertEqual(conditions.peak_wave_height_m, 2)
 
-    def test_edt_issue_line__is_not_read_as_a_wave_height(self):
+    def test_edt_issue_line__is_not_read_as_a_wave_height(self) -> None:
         conditions = interpret_bulletin(
             WAVES_TITLE,
             "Waves 1 metre.<br/>Issued 10:30  AM EDT 16 June 2026",
@@ -31,7 +30,7 @@ class TestWaveBulletins(SimpleTestCase):
 
         self.assertEqual(conditions.peak_wave_height_m, 1)
 
-    def test_wave_text_without_a_height__is_unknown_and_logged(self):
+    def test_wave_text_without_a_height__is_unknown_and_logged(self) -> None:
         text = "Waves unavailable."
 
         with self.assertLogs(

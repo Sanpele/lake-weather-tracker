@@ -1,3 +1,5 @@
+from enum import Enum
+
 from django.db import models
 
 from weather_tracker.bulletin_interpretation import (
@@ -8,7 +10,8 @@ from weather_tracker.bulletin_interpretation import (
 )
 
 
-def _choices(vocabulary):
+def _choices(vocabulary: type[Enum]) -> list[tuple[str, str]]:
+
     return [(item.value, item.name.replace("_", " ").title()) for item in vocabulary]
 
 

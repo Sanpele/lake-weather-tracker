@@ -9,8 +9,7 @@ from weather_tracker.bulletin_interpretation import (
 
 
 class TestMarineWarnings(SimpleTestCase):
-
-    def test_observed_titles__give_kind_status_and_area(self):
+    def test_observed_titles__give_kind_status_and_area(self) -> None:
         east, west, lake = (
             Region.EASTERN_LAKE_SUPERIOR,
             Region.WESTERN_LAKE_SUPERIOR,
@@ -108,14 +107,14 @@ class TestMarineWarnings(SimpleTestCase):
                 self.assertEqual(conditions.region, region)
                 self.assertIsNotNone(conditions.issued_at)
 
-    def test_issue_line_only_warning__logs_nothing(self):
+    def test_issue_line_only_warning__logs_nothing(self) -> None:
         with self.assertNoLogs("weather_tracker.bulletin_interpretation"):
             interpret_bulletin(
                 "GALE WARNING IN EFFECT, Eastern Lake Superior",
                 "Issued 6:30  PM EST 12 January 2026",
             )
 
-    def test_unrecognized_title__stays_undefined_and_is_logged(self):
+    def test_unrecognized_title__stays_undefined_and_is_logged(self) -> None:
         title = "WATERSPOUT WARNING IN EFFECT, Eastern Lake Superior"
 
         with self.assertLogs(

@@ -8,8 +8,7 @@ from weather_tracker.tests.endpoints.helpers import (
 
 
 class TestCurrentBulletins(WeatherEndpointTestCase):
-
-    def test_unchanged_bulletins__stay_current_in_a_newer_feed(self):
+    def test_unchanged_bulletins__stay_current_in_a_newer_feed(self) -> None:
         waves = ("Waves for Today - Eastern Lake Superior", "Waves 1 metre.")
         self.ingest(feed(EASTERN_FORECAST, waves))
 
@@ -31,7 +30,7 @@ class TestCurrentBulletins(WeatherEndpointTestCase):
         self.assertEqual(eastern["wind"]["from_direction"], "south")
         self.assertEqual(eastern["peak_wave_height_m"], 2.0)
 
-    def test_bulletin_missing_from_the_newest_feed__is_no_longer_current(self):
+    def test_bulletin_missing_from_the_newest_feed__is_no_longer_current(self) -> None:
         western_forecast = (
             "Forecast for Today - Western Lake Superior",
             "Wind west 10 knots.",

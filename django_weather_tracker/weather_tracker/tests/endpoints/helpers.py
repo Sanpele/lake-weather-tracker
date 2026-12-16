@@ -1,7 +1,8 @@
+from typing import Any
 from unittest.mock import patch
 
+from django.http import HttpResponse
 from django.test import TestCase, override_settings
-
 
 SCRAPE_TOKEN = "test-scrape-token"
 GET_REQUEST = "weather_tracker.scraping_logic.weather_web_scraper.get_request"
@@ -23,7 +24,7 @@ EASTERN_EXTENDED = (
 )
 
 
-def entry(index, title, text, published=PUBLISHED):
+def entry(index: int, title: str, text: str, published: str = PUBLISHED) -> str:
     return f"""<entry>
         <title>{title}</title>
         <link type="text/html" href="https://www.weather.gc.ca/marine"/>
@@ -33,7 +34,7 @@ def entry(index, title, text, published=PUBLISHED):
         </entry>"""
 
 
-def feed(*entries, updated=FEED_UPDATED):
+def feed(*entries: tuple[str, ...], updated: str = FEED_UPDATED) -> str:
     body = "".join(entry(index, *e) for index, e in enumerate(entries))
     return f"""<?xml version="1.0" encoding="UTF-8"?>
     <feed xmlns="http://www.w3.org/2005/Atom">
@@ -42,17 +43,17 @@ def feed(*entries, updated=FEED_UPDATED):
 
 @override_settings(SCRAPE_TOKEN=SCRAPE_TOKEN)
 class WeatherEndpointTestCase(TestCase):
-
-    def scrape(self):
+    def scrape(self) -> HttpResponse:
         return self.client.post(
             "/weather/", HTTP_AUTHORIZATION=f"Bearer {SCRAPE_TOKEN}"
         )
 
-    def ingest(self, xml):
+    def ingest(self, xml: str) -> dict[str, Any]:
         with patch(GET_REQUEST, return_value=xml):
             return self.scrape().json()
 
-    def daily_conditions(self):
+    def daily_conditions(self) -> dict[str, Any]:
+
         response = self.client.get("/weather-report/")
         self.assertEqual(response.status_code, 200)
         return response.json()["daily_conditions"]

@@ -9,8 +9,10 @@ Saves the changes in one transaction, or aborts on any conflict:
 """
 
 from collections import Counter, defaultdict
+from datetime import datetime
+from typing import Any
 
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 
 from weather_tracker.bulletin_interpretation import interpret_bulletin
@@ -19,18 +21,28 @@ from weather_tracker.parsers.marine_xml_api_parser import stored_fields
 
 SAMPLES_PER_FIELD = 3
 
+# Reports sharing a region, type, warning status and publish time
+ReportKey = tuple[str, str, str | None, datetime]
+Plan = tuple[
+    list[WeatherReport],
+    Counter[str],
+    defaultdict[str, list[str]],
+    defaultdict[ReportKey, list[int]],
+]
+
 
 class Command(BaseCommand):
     help = "Rebuild parsed fields from stored Bulletins. Dry run unless --apply."
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument(
             "--apply",
             action="store_true",
             help="Save the changes. Without this, only report them.",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
+
         apply_changes = options["apply"]
 
         with transaction.atomic():
@@ -58,11 +70,11 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"Saved {len(changed)} rows."))
 
     @staticmethod
-    def _plan(reports):
-        changed = []
-        field_counts = Counter()
-        samples = defaultdict(list)
-        rows_by_key = defaultdict(list)
+    def _plan(reports: list[WeatherReport]) -> Plan:
+        changed: list[WeatherReport] = []
+        field_counts: Counter[str] = Counter()
+        samples: defaultdict[str, list[str]] = defaultdict(list)
+        rows_by_key: defaultdict[ReportKey, list[int]] = defaultdict(list)
 
         for report in reports:
             fields = stored_fields(interpret_bulletin(report.title, report.summary))
@@ -89,7 +101,15 @@ class Command(BaseCommand):
 
         return changed, field_counts, samples, rows_by_key
 
-    def _report(self, reports, changed, field_counts, samples, conflicts):
+    def _report(
+        self,
+        reports: list[WeatherReport],
+        changed: list[WeatherReport],
+        field_counts: Counter[str],
+        samples: dict[str, list[str]],
+        conflicts: dict[ReportKey, list[int]],
+    ) -> None:
+
         self.stdout.write(f"Rows scanned: {len(reports)}")
         self.stdout.write(f"Rows to change: {len(changed)}")
         for name, count in sorted(field_counts.items()):

@@ -2,7 +2,6 @@ import logging
 
 import requests
 
-
 logger = logging.getLogger(__name__)
 
 REQUEST_TIMEOUT_SECONDS = 20

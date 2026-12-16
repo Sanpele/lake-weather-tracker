@@ -9,8 +9,7 @@ from weather_tracker.tests.bulletins.helpers import FORECAST_TITLE, REAL_BULLETI
 
 
 class TestForecastBulletins(SimpleTestCase):
-
-    def test_real_forecasts__give_opening_wind_and_visibility(self):
+    def test_real_forecasts__give_opening_wind_and_visibility(self) -> None:
         for bulletin in REAL_BULLETINS["forecasts"]:
             with self.subTest(text=bulletin["text"][:70]):
                 conditions = interpret_bulletin(bulletin["title"], bulletin["text"])
@@ -25,7 +24,7 @@ class TestForecastBulletins(SimpleTestCase):
                 if expected["visibility"]:
                     self.assertEqual(conditions.visibility, expected["visibility"])
 
-    def test_opening_wind__agreed_readings(self):
+    def test_opening_wind__agreed_readings(self) -> None:
         cases = [
             ("Wind northwest 15 to 20 knots.", WindState.REPORTED, "northwest", 20),
             (
@@ -56,7 +55,7 @@ class TestForecastBulletins(SimpleTestCase):
                     (state, direction, speed),
                 )
 
-    def test_unreadable_wind__is_unknown_and_logged(self):
+    def test_unreadable_wind__is_unknown_and_logged(self) -> None:
         text = "Wind doing something unexpected."
 
         with self.assertLogs(
