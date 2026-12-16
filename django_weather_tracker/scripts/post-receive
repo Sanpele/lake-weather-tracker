@@ -1,0 +1,10 @@
+#!/bin/bash
+# The post-receive hook in the bare repo on PythonAnywhere. Copied there by hand,
+# so a change here needs installing again. See docs/deploy.md.
+set -e
+
+mkdir -p /var/www/sites/mysite
+GIT_WORK_TREE=/var/www/sites/mysite git checkout -f
+
+# The rest of the deploy is versioned with the code it deploys
+exec bash /var/www/sites/mysite/django_weather_tracker/scripts/deploy.sh
