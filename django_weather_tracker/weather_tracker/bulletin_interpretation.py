@@ -65,6 +65,8 @@ class Conditions:
     issued_at: datetime | None
     issued_raw: str
     raw: str
+    # The text without its issue line, with line breaks and runs of spaces as one space
+    body: str
 
 
 @dataclass(frozen=True)
@@ -143,6 +145,7 @@ def interpret_bulletin(title: str, text: str) -> Conditions:
         "issued_at": issued_at,
         "issued_raw": issued_raw,
         "raw": text,
+        "body": " ".join(body.split()),
     }
 
     if warning_status is not None:
