@@ -4,6 +4,8 @@ Every region is always present, western first. A value the Bulletins did not
 give us is Unknown or null. Wind is named by the direction it blows from.
 warnings are the region's Marine warnings that are in effect or a watch,
 including Whole-lake ones, most urgent first. Ended warnings are left out.
+forecast_text and wave_text are the region's Bulletin text, without its issue
+line, and when it was issued, or null when the feed has no such Bulletin.
 updated_at is when Environment Canada last changed the newest feed we read.
 checked_at is when we last read and saved the feed, and decides whether the
 conditions are stale.
@@ -16,6 +18,7 @@ from weather_tracker.bulletin_interpretation import (
     ReportType,
     WarningStatus,
     WindState,
+    interpret_bulletin,
 )
 from weather_tracker.models import WeatherReport
 
@@ -68,7 +71,16 @@ def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) 
         "peak_wave_height_m": waves.max_wave_height_m if waves else None,
         "visibility": forecast.visibility_text if forecast else None,
         "warnings": _active_warnings(region, reports),
+        "forecast_text": _bulletin_text(forecast),
+        "wave_text": _bulletin_text(waves),
     }
+
+
+def _bulletin_text(report: WeatherReport | None) -> dict | None:
+    if report is None:
+        return None
+    conditions = interpret_bulletin(report.title, report.summary)
+    return {"text": conditions.body, "issued_at": conditions.issued_at}
 
 
 def _active_warnings(region: Region, reports: list[WeatherReport]) -> list[dict]:

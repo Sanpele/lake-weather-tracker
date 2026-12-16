@@ -6,6 +6,13 @@ from weather_tracker.models import WeatherReport
 from weather_tracker.tests.endpoints.helpers import WeatherEndpointTestCase, feed
 from weather_tracker.tests.testing_mocks import valid_weather_api_response
 
+CORE_FIELDS = ("region", "wind", "peak_wave_height_m", "visibility")
+
+
+def core(conditions: dict) -> dict:
+    """The fields every region has had from the start. Newer fields have their own tests."""
+    return {name: conditions[name] for name in CORE_FIELDS}
+
 
 class TestDailyConditions(WeatherEndpointTestCase):
     def test_real_feed__gives_each_regions_conditions(self) -> None:
@@ -14,7 +21,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
         western, eastern = self.daily_conditions()
 
         self.assertEqual(
-            eastern,
+            core(eastern),
             {
                 "region": {
                     "id": "eastern_lake_superior",
@@ -27,7 +34,6 @@ class TestDailyConditions(WeatherEndpointTestCase):
                 },
                 "peak_wave_height_m": 1.0,
                 "visibility": None,
-                "warnings": [],
             },
         )
         self.assertEqual(western["region"]["id"], "western_lake_superior")
@@ -45,7 +51,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
 
         self.assertEqual(eastern["region"]["id"], "eastern_lake_superior")
         self.assertEqual(
-            western,
+            core(western),
             {
                 "region": {
                     "id": "western_lake_superior",
@@ -58,7 +64,6 @@ class TestDailyConditions(WeatherEndpointTestCase):
                 },
                 "peak_wave_height_m": None,
                 "visibility": None,
-                "warnings": [],
             },
         )
 

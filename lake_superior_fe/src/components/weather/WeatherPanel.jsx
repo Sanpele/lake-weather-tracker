@@ -1,6 +1,7 @@
 import { formatTime, staleNotice } from '../../utils/freshness'
 import { describeWarning, regionWarnings } from '../../utils/warnings'
 import { describeWind } from '../../utils/windUtils'
+import RegionMore from './RegionMore'
 
 // A warning in effect stands out more than a watch
 const WARNING_STYLES = {
@@ -96,6 +97,8 @@ function WeatherPanel({ data, loading, error }) {
             <p style={{ margin: '0.15rem 0' }}><strong>Wind:</strong> {describeWind(conditions.wind)}</p>
             <p style={{ margin: '0.15rem 0' }}><strong>Wave Height:</strong> {conditions.peak_wave_height_m != null ? `${conditions.peak_wave_height_m} m` : 'N/A'}</p>
             <p style={{ margin: '0.15rem 0' }}><strong>Visibility:</strong> {conditions.visibility ?? 'N/A'}</p>
+            <RegionMore conditions={conditions} />
+
           </div>
         ))}
       </div>
