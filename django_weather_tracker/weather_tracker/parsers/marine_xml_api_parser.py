@@ -8,6 +8,7 @@ from weather_tracker.bulletin_interpretation import (
     WindState,
     interpret_bulletin,
 )
+from weather_tracker.forecast_steps import peak_wind, read_wind_steps
 from weather_tracker.models import Category, WeatherReport
 from weather_tracker.parsers.generic_parser import GenericParser
 
@@ -21,6 +22,9 @@ def stored_fields(conditions: Conditions) -> dict:
         "wind_state": WindState.UNKNOWN.value,
         "wind_direction": None,
         "wind_speed_knots": None,
+        "peak_wind_speed_knots": None,
+        "peak_wind_direction": None,
+        "peak_wind_when": "",
         "max_wave_height_m": None,
         "visibility_text": None,
     }
@@ -29,6 +33,11 @@ def stored_fields(conditions: Conditions) -> dict:
         fields["wind_direction"] = conditions.wind.direction
         fields["wind_speed_knots"] = conditions.wind.speed_knots
         fields["visibility_text"] = conditions.visibility
+        if peak := peak_wind(read_wind_steps(conditions.body)):
+            fields["peak_wind_speed_knots"] = peak.speed_knots
+            fields["peak_wind_direction"] = peak.direction
+            fields["peak_wind_when"] = peak.when[:100]
+
     elif isinstance(conditions, WaveConditions):
         fields["max_wave_height_m"] = conditions.peak_wave_height_m
     elif isinstance(conditions, WarningConditions):

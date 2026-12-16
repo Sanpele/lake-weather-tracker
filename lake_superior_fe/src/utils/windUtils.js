@@ -52,12 +52,24 @@ export function hasWindArrows(conditions) {
 }
 
 /**
- * Describe a region's opening wind for display
- * @param {{state: string, from_direction: ?string, speed_knots: ?number}} wind
+ * Describe a region's Opening wind, and its Peak wind when the backend sends one
+ * (only when it's stronger), e.g. "southwest 15 kt, rising to 25 kt near noon".
+ * @param {{state: string, from_direction: ?string, speed_knots: ?number, peak?: ?object}} wind
  * @returns {string} Display text
  */
 export function describeWind(wind) {
+  const opening = describeOpeningWind(wind)
+  if (!wind.peak) return opening
+
+  const { from_direction: direction, speed_knots: speed, when } = wind.peak
+  // The direction is only repeated when the wind turns
+  const turned = direction && direction !== wind.from_direction ? `${direction} ` : ''
+  return `${opening}, rising to ${turned}${speed} kt${when ? ` ${when}` : ''}`
+}
+
+function describeOpeningWind(wind) {
   switch (wind.state) {
+
     case 'reported':
       return `${wind.from_direction} ${wind.speed_knots} kt`
     case 'light':

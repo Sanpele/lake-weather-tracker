@@ -43,7 +43,12 @@ class WeatherReport(models.Model):
     )
     wind_direction = models.CharField(max_length=32, null=True, blank=True)
     wind_speed_knots = models.FloatField(null=True, blank=True)
+    # The strongest wind stated anywhere in the forecast, and when it's stated for
+    peak_wind_speed_knots = models.FloatField(null=True, blank=True)
+    peak_wind_direction = models.CharField(max_length=32, null=True, blank=True)
+    peak_wind_when = models.CharField(max_length=100, blank=True, default="")
     max_wave_height_m = models.FloatField(null=True, blank=True)
+
     visibility_text = models.CharField(max_length=255, null=True, blank=True)
 
     link = models.URLField(max_length=255)

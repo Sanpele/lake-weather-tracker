@@ -2,6 +2,7 @@
 
 Every region is always present, western first. A value the Bulletins did not
 give us is Unknown or null. Wind is named by the direction it blows from.
+wind.peak is the Peak wind, given only when it's stronger than the Opening wind.
 warnings are the region's Marine warnings that are in effect or a watch,
 including Whole-lake ones, most urgent first. Ended warnings are left out.
 forecast_text and wave_text are the region's Bulletin text, without its issue
@@ -67,6 +68,7 @@ def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) 
             "state": forecast.wind_state if forecast else WindState.UNKNOWN.value,
             "from_direction": forecast.wind_direction if forecast else None,
             "speed_knots": forecast.wind_speed_knots if forecast else None,
+            "peak": _rising_peak(forecast),
         },
         "peak_wave_height_m": waves.max_wave_height_m if waves else None,
         "visibility": forecast.visibility_text if forecast else None,
@@ -111,4 +113,17 @@ def _warning(report: WeatherReport) -> dict:
         "status": report.warning_status,
         "whole_lake": report.region == Region.WHOLE_LAKE,
         "link": report.link,
+    }
+
+
+def _rising_peak(forecast: WeatherReport | None) -> dict | None:
+    if forecast is None or forecast.peak_wind_speed_knots is None:
+        return None
+    opening = forecast.wind_speed_knots
+    if opening is not None and forecast.peak_wind_speed_knots <= opening:
+        return None
+    return {
+        "from_direction": forecast.peak_wind_direction,
+        "speed_knots": forecast.peak_wind_speed_knots,
+        "when": forecast.peak_wind_when,
     }
