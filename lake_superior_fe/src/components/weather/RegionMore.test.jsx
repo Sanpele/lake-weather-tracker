@@ -33,7 +33,22 @@ describe('RegionMore', () => {
     expect(html).toContain('<li>Monday: Winds unsettled.</li>')
   })
 
+  it('lists the timeline in order when something changes', () => {
+    const html = render({
+      forecast_text: null,
+      wave_text: null,
+      timeline: [
+        { when: '', wind: { state: 'reported', from_direction: 'south', speed_knots: 15 }, waves: null },
+        { when: 'near midnight', wind: { state: 'reported', from_direction: 'south', speed_knots: 25 }, waves: null }
+      ]
+    })
+
+    expect(html).toContain('Timeline')
+    expect(html).toContain('<li>At first: south 15 kt</li><li>Near midnight: south 25 kt</li>')
+  })
+
   it('says when the feed has no forecast Bulletin', () => {
+
 
     expect(render({ forecast_text: null, wave_text: null })).toContain(
       'No forecast Bulletin in the latest feed.'

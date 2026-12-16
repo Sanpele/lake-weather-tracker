@@ -1,4 +1,14 @@
-const height = (step) => `${step.height_m} m${step.or_less ? ' or less' : ''}`
+/**
+ * One wave height, e.g. "1.5 m" or "0.5 m or less"
+ * @param {{height_m: number, or_less: boolean}} step
+ * @returns {string}
+ */
+export function describeWaveHeight(step) {
+  return `${step.height_m} m${step.or_less ? ' or less' : ''}`
+}
+
+const height = describeWaveHeight
+
 
 /**
  * How waves change through the forecast, e.g.

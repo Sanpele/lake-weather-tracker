@@ -13,6 +13,8 @@ wave_steps are the wave Bulletin's Steps for the whole region, in order;
 Steps for part of the region ("except") are left out.
 outlook is the extended forecast's days, each with its wind Steps; a day whose
 wind can't be read has its text and no Steps.
+timeline is the wind and wave Steps merged in time order, the openings first;
+entries sharing a time phrase hold both, and the phrases are as worded.
 updated_at is when Environment Canada last changed the newest feed we read.
 checked_at is when we last read and saved the feed, and decides whether the
 conditions are stale.
@@ -21,15 +23,23 @@ conditions are stale.
 from datetime import datetime, timedelta
 
 from weather_tracker.bulletin_interpretation import (
+    Conditions,
+    ExtendedConditions,
     Region,
     ReportType,
     WarningStatus,
     WindState,
     interpret_bulletin,
 )
-from weather_tracker.forecast_steps import WindStep, read_wave_steps, read_wind_steps
+from weather_tracker.forecast_steps import (
+    WaveStep,
+    WindStep,
+    read_wave_steps,
+    read_wind_steps,
+)
 from weather_tracker.hazards import read_hazards
 from weather_tracker.models import WeatherReport
+from weather_tracker.timeline import build_timeline
 
 STALE_AFTER = timedelta(hours=2)
 
@@ -65,11 +75,15 @@ def build_daily_conditions(
 
 
 def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) -> dict:
-
     by_type = {r.report_type: r for r in reports if r.region == region}
     forecast = by_type.get(ReportType.DETAILED)
     waves = by_type.get(ReportType.WAVES)
-    extended = by_type.get(ReportType.EXTENDED)
+    # Each Bulletin is read once; display-only lists come from it (ADR 0001)
+    forecast_read = _read(forecast)
+    waves_read = _read(waves)
+    extended_read = _read(by_type.get(ReportType.EXTENDED))
+    wind_steps = read_wind_steps(forecast_read.body) if forecast_read else ()
+    wave_steps = read_wave_steps(waves_read.body) if waves_read else ()
 
     return {
         "region": {"id": region.value, "name": name},
@@ -80,47 +94,61 @@ def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) 
             "peak": _rising_peak(forecast),
         },
         "peak_wave_height_m": waves.max_wave_height_m if waves else None,
-        "wave_steps": _wave_steps(waves),
+        "wave_steps": [_wave_step(s) for s in wave_steps if not s.exception],
         "visibility": forecast.visibility_text if forecast else None,
         "warnings": _active_warnings(region, reports),
-        "hazards": _hazards(forecast),
-        "forecast_text": _bulletin_text(forecast),
-        "wave_text": _bulletin_text(waves),
-        "outlook": _outlook(extended),
+        "hazards": _hazards(forecast_read),
+        "forecast_text": _bulletin_text(forecast_read),
+        "wave_text": _bulletin_text(waves_read),
+        "outlook": _outlook(extended_read),
+        "timeline": _timeline(forecast_read, wind_steps, waves_read, wave_steps),
     }
 
 
-def _wave_steps(waves: WeatherReport | None) -> list[dict]:
-    if waves is None:
+def _read(report: WeatherReport | None) -> Conditions | None:
+    return interpret_bulletin(report.title, report.summary) if report else None
+
+
+def _hazards(forecast: Conditions | None) -> list[dict]:
+    if forecast is None:
         return []
-    body = interpret_bulletin(waves.title, waves.summary).body
     return [
-        {"when": s.when, "height_m": s.height_m, "or_less": s.or_less}
-        for s in read_wave_steps(body)
-        if not s.exception
+        {"text": h.text, "kinds": list(h.kinds)} for h in read_hazards(forecast.body)
     ]
 
 
-def _hazards(forecast: WeatherReport | None) -> list[dict]:
-
-    if forecast is None:
+def _outlook(extended: Conditions | None) -> list[dict]:
+    if not isinstance(extended, ExtendedConditions):
         return []
-    body = interpret_bulletin(forecast.title, forecast.summary).body
-    return [{"text": h.text, "kinds": list(h.kinds)} for h in read_hazards(body)]
-
-
-def _outlook(extended: WeatherReport | None) -> list[dict]:
-
-    if extended is None:
-        return []
-    days = interpret_bulletin(extended.title, extended.summary).days
     return [
         {
             "day": day.day,
             "text": " ".join(day.wind.split()),
             "steps": [_wind_step(step) for step in read_wind_steps(day.wind)],
         }
-        for day in days
+        for day in extended.days
+    ]
+
+
+def _timeline(
+    forecast: Conditions | None,
+    wind_steps: tuple[WindStep, ...],
+    waves: Conditions | None,
+    wave_steps: tuple[WaveStep, ...],
+) -> list[dict]:
+    entries = build_timeline(
+        wind_steps,
+        forecast.issued_at if forecast else None,
+        wave_steps,
+        waves.issued_at if waves else None,
+    )
+    return [
+        {
+            "when": e.when,
+            "wind": _wind_step(e.wind) if e.wind else None,
+            "waves": _wave_step(e.waves) if e.waves else None,
+        }
+        for e in entries
     ]
 
 
@@ -133,10 +161,13 @@ def _wind_step(step: WindStep) -> dict:
     }
 
 
-def _bulletin_text(report: WeatherReport | None) -> dict | None:
-    if report is None:
+def _wave_step(step: WaveStep) -> dict:
+    return {"when": step.when, "height_m": step.height_m, "or_less": step.or_less}
+
+
+def _bulletin_text(conditions: Conditions | None) -> dict | None:
+    if conditions is None:
         return None
-    conditions = interpret_bulletin(report.title, report.summary)
     return {"text": conditions.body, "issued_at": conditions.issued_at}
 
 
