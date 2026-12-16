@@ -1,5 +1,6 @@
 import { formatTime } from '../../utils/freshness'
 import { describeOutlookDay } from '../../utils/outlook'
+import { describeTimelineEntry, hasTimeline } from '../../utils/timeline'
 
 /**
  * One Bulletin's text and when Environment Canada issued it.
@@ -13,6 +14,27 @@ function BulletinText({ label, bulletin }) {
       {': '}
       {bulletin.text}
     </p>
+  )
+}
+
+/**
+ * How wind and waves change through the forecast period, in time order.
+ */
+function Timeline({ entries }) {
+  return (
+    <>
+      <p style={{ margin: '0.3rem 0 0.1rem 0' }}><strong>Timeline</strong></p>
+      <ul style={{ margin: 0, paddingLeft: '1.1rem' }}>
+        {entries.map((entry) => {
+          const { label, text } = describeTimelineEntry(entry)
+          return (
+            <li key={label}>
+              {label}: {text}
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }
 
@@ -46,15 +68,17 @@ function RegionMore({ conditions }) {
   return (
     <details style={{ marginTop: '0.3rem', textAlign: 'left' }}>
       <summary style={{ cursor: 'pointer', textAlign: 'center' }}>More</summary>
+      {hasTimeline(conditions) && <Timeline entries={conditions.timeline} />}
+      {conditions.outlook?.length > 0 && <Outlook days={conditions.outlook} />}
+      {/* Environment Canada's own wording last, as the reference for everything above */}
       {forecast ? (
         <BulletinText label="Forecast" bulletin={forecast} />
       ) : (
         <p style={{ margin: '0.3rem 0' }}>No forecast Bulletin in the latest feed.</p>
       )}
       {waves && <BulletinText label="Waves" bulletin={waves} />}
-      {conditions.outlook?.length > 0 && <Outlook days={conditions.outlook} />}
-
     </details>
+
   )
 }
 
