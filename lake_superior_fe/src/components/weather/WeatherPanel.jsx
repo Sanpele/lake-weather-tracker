@@ -1,4 +1,5 @@
 import { formatTime, staleNotice } from '../../utils/freshness'
+import { describeVisibility, regionHazards } from '../../utils/hazards'
 import { describeWarning, regionWarnings } from '../../utils/warnings'
 import { describeWind } from '../../utils/windUtils'
 import RegionMore from './RegionMore'
@@ -44,8 +45,27 @@ function WarningList({ warnings }) {
 }
 
 /**
- * Displays Marine warnings, wind, waves, and visibility from weather data.
+ * A region's weather and hazards, as the forecast words them.
  */
+function HazardList({ hazards }) {
+  if (hazards.length === 0) return null
+
+  return (
+    <div style={{ margin: '0.15rem 0' }}>
+      <strong>Weather:</strong>
+      <ul aria-label="Weather and hazards" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        {hazards.map((hazard) => (
+          <li key={hazard.text}>{hazard.text}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/**
+ * Displays Marine warnings, wind, waves, visibility, and weather from weather data.
+ */
+
 function WeatherPanel({ data, loading, error }) {
   if (loading) return <div className="weather-panel">Loading weather…</div>
   if (error) return <div className="weather-panel weather-panel--error">{error}</div>
@@ -96,7 +116,8 @@ function WeatherPanel({ data, loading, error }) {
 
             <p style={{ margin: '0.15rem 0' }}><strong>Wind:</strong> {describeWind(conditions.wind)}</p>
             <p style={{ margin: '0.15rem 0' }}><strong>Wave Height:</strong> {conditions.peak_wave_height_m != null ? `${conditions.peak_wave_height_m} m` : 'N/A'}</p>
-            <p style={{ margin: '0.15rem 0' }}><strong>Visibility:</strong> {conditions.visibility ?? 'N/A'}</p>
+            <p style={{ margin: '0.15rem 0' }}><strong>Visibility:</strong> {describeVisibility(conditions)}</p>
+            <HazardList hazards={regionHazards(conditions)} />
             <RegionMore conditions={conditions} />
 
           </div>
