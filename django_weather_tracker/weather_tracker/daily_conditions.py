@@ -7,6 +7,8 @@ warnings are the region's Marine warnings that are in effect or a watch,
 including Whole-lake ones, most urgent first. Ended warnings are left out.
 forecast_text and wave_text are the region's Bulletin text, without its issue
 line, and when it was issued, or null when the feed has no such Bulletin.
+outlook is the extended forecast's days, each with its wind Steps; a day whose
+wind can't be read has its text and no Steps.
 updated_at is when Environment Canada last changed the newest feed we read.
 checked_at is when we last read and saved the feed, and decides whether the
 conditions are stale.
@@ -21,6 +23,7 @@ from weather_tracker.bulletin_interpretation import (
     WindState,
     interpret_bulletin,
 )
+from weather_tracker.forecast_steps import WindStep, read_wind_steps
 from weather_tracker.models import WeatherReport
 
 STALE_AFTER = timedelta(hours=2)
@@ -61,6 +64,7 @@ def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) 
     by_type = {r.report_type: r for r in reports if r.region == region}
     forecast = by_type.get(ReportType.DETAILED)
     waves = by_type.get(ReportType.WAVES)
+    extended = by_type.get(ReportType.EXTENDED)
 
     return {
         "region": {"id": region.value, "name": name},
@@ -75,6 +79,30 @@ def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) 
         "warnings": _active_warnings(region, reports),
         "forecast_text": _bulletin_text(forecast),
         "wave_text": _bulletin_text(waves),
+        "outlook": _outlook(extended),
+    }
+
+
+def _outlook(extended: WeatherReport | None) -> list[dict]:
+    if extended is None:
+        return []
+    days = interpret_bulletin(extended.title, extended.summary).days
+    return [
+        {
+            "day": day.day,
+            "text": " ".join(day.wind.split()),
+            "steps": [_wind_step(step) for step in read_wind_steps(day.wind)],
+        }
+        for day in days
+    ]
+
+
+def _wind_step(step: WindStep) -> dict:
+    return {
+        "when": step.when,
+        "state": step.state.value,
+        "from_direction": step.direction,
+        "speed_knots": step.speed_knots,
     }
 
 

@@ -18,7 +18,23 @@ describe('RegionMore', () => {
     expect(html).toContain('issued')
   })
 
+  it('lists the outlook one day per line', () => {
+    const html = render({
+      forecast_text: null,
+      wave_text: null,
+      outlook: [
+        { day: 'Sunday', text: '', steps: [{ when: '', state: 'reported', from_direction: 'northwest', speed_knots: 20 }] },
+        { day: 'Monday', text: 'Winds unsettled.', steps: [] }
+      ]
+    })
+
+    expect(html).toContain('Outlook')
+    expect(html).toContain('<li>Sunday: northwest 20 kt</li>')
+    expect(html).toContain('<li>Monday: Winds unsettled.</li>')
+  })
+
   it('says when the feed has no forecast Bulletin', () => {
+
     expect(render({ forecast_text: null, wave_text: null })).toContain(
       'No forecast Bulletin in the latest feed.'
     )
