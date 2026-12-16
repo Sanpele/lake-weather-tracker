@@ -12,9 +12,7 @@ The cost is that the display overstates the low end and loses the range. Alterna
 
 Light wind is valid data with no direction or speed, so it shouldn't look like a normal wind arrow. A dedicated map visual is worth exploring, separately from the bulletin interpretation work.
 
-## Show active Marine warnings
 
-A strong wind warning can be in effect today with nothing on screen, which matters for people on the water. This is a separate follow-up to the bulletin interpretation work, which will make the warning's kind, status, and area available.
 
 ## Safer deployment practices
 

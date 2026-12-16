@@ -27,6 +27,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
                 },
                 "peak_wave_height_m": 1.0,
                 "visibility": None,
+                "warnings": [],
             },
         )
         self.assertEqual(western["region"]["id"], "western_lake_superior")
@@ -57,6 +58,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
                 },
                 "peak_wave_height_m": None,
                 "visibility": None,
+                "warnings": [],
             },
         )
 
