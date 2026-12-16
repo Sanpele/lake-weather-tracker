@@ -80,6 +80,24 @@ class TestReinterpretBulletins(TestCase):
         self.assertEqual(warning.warning_status, "in_effect")
         self.assertEqual(warning.region, "whole_lake_superior")
 
+    def test_apply__fills_in_peak_wind_for_stored_forecasts(self) -> None:
+        forecast = stored_report(
+            "Forecast for Today - Eastern Lake Superior",
+            "Wind south 15 knots increasing to south 25 near noon.",
+            region="eastern_lake_superior",
+            report_type="detailed",
+            wind_state="reported",
+            wind_direction="south",
+            wind_speed_knots=15.0,
+        )
+
+        repair("--apply")
+
+        forecast.refresh_from_db()
+        self.assertEqual(forecast.peak_wind_speed_knots, 25.0)
+        self.assertEqual(forecast.peak_wind_direction, "south")
+        self.assertEqual(forecast.peak_wind_when, "near noon")
+
     def test_second_apply__changes_nothing(self) -> None:
         self.bad_wave_report()
         repair("--apply")

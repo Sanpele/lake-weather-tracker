@@ -16,7 +16,16 @@ _Avoid_: Parsed summary, parsed data
 The first wind a forecast Bulletin states, taken at the top of any stated speed range.
 _Avoid_: Current wind, latest wind
 
+**Step**:
+One value a wind or wave Bulletin states, with the time phrase it's stated for, as Environment Canada words it. The first Step has no time phrase. A Step after "except" applies to part of the region, not a later time.
+_Avoid_: Change, segment
+
+**Peak wind**:
+The strongest wind a forecast Bulletin states in any Step, with its direction and time phrase. Shown only when it's stronger than the Opening wind.
+_Avoid_: Max wind, gusts
+
 **Wind direction**:
+
 The compass direction a wind blows from. A northwest wind moves toward the southeast.
 _Avoid_: Wind heading
 

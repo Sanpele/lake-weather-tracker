@@ -28,7 +28,36 @@ describe('describeWind', () => {
   ])('describes %o as %s', (wind, text) => {
     expect(describeWind(wind)).toBe(text)
   })
+
+  const southwest15 = { state: 'reported', from_direction: 'southwest', speed_knots: 15 }
+
+  it('adds a rising Peak wind', () => {
+    const peak = { from_direction: 'southwest', speed_knots: 25, when: 'near noon' }
+    expect(describeWind({ ...southwest15, peak })).toBe('southwest 15 kt, rising to 25 kt near noon')
+  })
+
+  it('names the direction when the wind turns as it rises', () => {
+    const peak = { from_direction: 'west', speed_knots: 25, when: 'this evening' }
+    expect(describeWind({ ...southwest15, peak })).toBe(
+      'southwest 15 kt, rising to west 25 kt this evening'
+    )
+  })
+
+  it('rises from Light wind', () => {
+    const wind = {
+      state: 'light',
+      from_direction: null,
+      speed_knots: null,
+      peak: { from_direction: 'northeast', speed_knots: 15, when: 'late overnight' }
+    }
+    expect(describeWind(wind)).toBe('Light, rising to northeast 15 kt late overnight')
+  })
+
+  it('says nothing more when there is no peak', () => {
+    expect(describeWind({ ...southwest15, peak: null })).toBe('southwest 15 kt')
+  })
 })
+
 
 describe('hasWindArrows', () => {
   it.each([
