@@ -58,7 +58,7 @@ export function hasWindArrows(conditions) {
  * @returns {string} Display text
  */
 export function describeWind(wind) {
-  const opening = describeOpeningWind(wind)
+  const opening = describeWindValue(wind)
   if (!wind.peak) return opening
 
   const { from_direction: direction, speed_knots: speed, when } = wind.peak
@@ -67,7 +67,13 @@ export function describeWind(wind) {
   return `${opening}, rising to ${turned}${speed} kt${when ? ` ${when}` : ''}`
 }
 
-function describeOpeningWind(wind) {
+/**
+ * Describe one wind value, such as an Opening wind or a Step
+ * @param {{state: string, from_direction: ?string, speed_knots: ?number}} wind
+ * @returns {string} e.g. "northwest 20 kt", "Light" or "Variable 10 kt"
+ */
+export function describeWindValue(wind) {
+
   switch (wind.state) {
 
     case 'reported':
