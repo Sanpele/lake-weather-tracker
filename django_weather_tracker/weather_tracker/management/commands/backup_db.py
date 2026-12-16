@@ -1,5 +1,5 @@
 """
-Back up the PostgreSQL database with pg_dump. The deploy hook runs this
+Back up the PostgreSQL database with pg_dump. scripts/deploy.sh runs this
 before migrating. See docs/deploy-backups.md.
 
   python manage.py backup_db
