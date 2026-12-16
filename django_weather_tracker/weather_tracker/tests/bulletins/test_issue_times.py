@@ -7,8 +7,7 @@ from weather_tracker.tests.bulletins.helpers import WAVES_TITLE
 
 
 class TestIssueTimes(SimpleTestCase):
-
-    def test_est_and_edt__are_timezone_aware(self):
+    def test_est_and_edt__are_timezone_aware(self) -> None:
         cases = [
             (
                 "Issued 10:30  AM EST 16 February 2026",
@@ -30,7 +29,7 @@ class TestIssueTimes(SimpleTestCase):
                     local.replace(tzinfo=timezone(timedelta(hours=offset))),
                 )
 
-    def test_other_zone__has_unknown_issue_time_and_line_is_removed(self):
+    def test_other_zone__has_unknown_issue_time_and_line_is_removed(self) -> None:
         conditions = interpret_bulletin(
             WAVES_TITLE, "Waves 1 metre.<br/>Issued 10:30  AM CDT 16 June 2026"
         )

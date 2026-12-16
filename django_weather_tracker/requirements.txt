@@ -1,7 +1,7 @@
 requests~=2.32.3
 python-dateutil~=2.9.0.post0
 xmltodict==1.0.2
-black==25.1.0
+ruff==0.17.7
 Django==4.2.0
 psycopg2-binary==2.9.11
 environs[django]==14.5.0

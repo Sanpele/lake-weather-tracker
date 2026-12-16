@@ -1,5 +1,4 @@
 from weather_tracker.models import WeatherReport
-from weather_tracker.tests.testing_mocks import valid_weather_api_response
 from weather_tracker.tests.endpoints.helpers import (
     EASTERN_EXTENDED,
     EASTERN_FORECAST,
@@ -8,11 +7,11 @@ from weather_tracker.tests.endpoints.helpers import (
     WeatherEndpointTestCase,
     feed,
 )
+from weather_tracker.tests.testing_mocks import valid_weather_api_response
 
 
 class TestSavingFeeds(WeatherEndpointTestCase):
-
-    def test_same_feed_twice__is_only_saved_once(self):
+    def test_same_feed_twice__is_only_saved_once(self) -> None:
         first = self.ingest(valid_weather_api_response)
         second = self.ingest(valid_weather_api_response)
 
@@ -26,7 +25,7 @@ class TestSavingFeeds(WeatherEndpointTestCase):
         )
         self.assertEqual(WeatherReport.objects.count(), 6)
 
-    def test_new_forecast_beside_an_already_saved_bulletin__is_saved(self):
+    def test_new_forecast_beside_an_already_saved_bulletin__is_saved(self) -> None:
         self.ingest(feed(EASTERN_FORECAST, EASTERN_EXTENDED))
 
         result = self.ingest(
@@ -47,7 +46,7 @@ class TestSavingFeeds(WeatherEndpointTestCase):
         self.assertEqual(eastern["wind"]["from_direction"], "north")
         self.assertEqual(eastern["wind"]["speed_knots"], 25.0)
 
-    def test_new_warning_behind_an_already_saved_bulletin__is_saved(self):
+    def test_new_warning_behind_an_already_saved_bulletin__is_saved(self) -> None:
         self.ingest(feed(EASTERN_FORECAST))
 
         result = self.ingest(
@@ -63,7 +62,7 @@ class TestSavingFeeds(WeatherEndpointTestCase):
             WeatherReport.objects.filter(report_type="GALE_WARNING").exists()
         )
 
-    def test_same_feed_with_warning_twice__is_only_saved_once(self):
+    def test_same_feed_with_warning_twice__is_only_saved_once(self) -> None:
         xml = feed(
             ("STRONG WIND WARNING IN EFFECT, Eastern Lake Superior", ""),
             ("Forecast for Today - Eastern Lake Superior", "Wind south 15 knots."),
@@ -74,7 +73,7 @@ class TestSavingFeeds(WeatherEndpointTestCase):
 
         self.assertEqual(WeatherReport.objects.count(), 2)
 
-    def test_watch_and_warning_published_together__are_both_saved(self):
+    def test_watch_and_warning_published_together__are_both_saved(self) -> None:
         result = self.ingest(
             feed(
                 ("SQUALL WATCH IN EFFECT, Eastern Lake Superior", ""),

@@ -10,6 +10,7 @@ conditions are stale.
 from datetime import datetime, timedelta
 
 from weather_tracker.bulletin_interpretation import Region, ReportType, WindState
+from weather_tracker.models import WeatherReport
 
 STALE_AFTER = timedelta(hours=2)
 
@@ -19,7 +20,9 @@ _REGION_NAMES = {
 }
 
 
-def build_daily_conditions(reports, checked_at: datetime | None, now: datetime) -> dict:
+def build_daily_conditions(
+    reports: list[WeatherReport], checked_at: datetime | None, now: datetime
+) -> dict:
     return {
         "updated_at": max((r.last_seen_at for r in reports), default=None),
         "checked_at": checked_at,
@@ -31,7 +34,8 @@ def build_daily_conditions(reports, checked_at: datetime | None, now: datetime) 
     }
 
 
-def _region_conditions(region: Region, name: str, reports) -> dict:
+def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) -> dict:
+
     by_type = {r.report_type: r for r in reports if r.region == region}
     forecast = by_type.get(ReportType.DETAILED)
     waves = by_type.get(ReportType.WAVES)

@@ -10,8 +10,9 @@ Then provide the generated JSON (or paste samples per type) so parsers can be im
 
 import json
 from pathlib import Path
+from typing import Any
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
 
 from weather_tracker.models import WeatherReport
 
@@ -19,7 +20,7 @@ from weather_tracker.models import WeatherReport
 class Command(BaseCommand):
     help = "Dump sample summary text from DB, grouped by report_type, for parser development."
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument(
             "--output",
             "-o",
@@ -40,7 +41,8 @@ class Command(BaseCommand):
             help="Only include unique summary strings per type (no exact duplicates).",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
+
         output_path = Path(options["output"])
         max_per_type = options["max_per_type"]
         dedupe = options["dedupe"]

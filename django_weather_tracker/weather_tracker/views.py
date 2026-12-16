@@ -7,8 +7,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from weather_tracker.daily_conditions import build_daily_conditions
-from weather_tracker.exceptions import ScraperError
 from weather_tracker.db_managers.weather_report_manager import WeatherReportManager
+from weather_tracker.exceptions import ScraperError
 from weather_tracker.parsers.marine_xml_api_parser import MarineXmlAPIParser
 from weather_tracker.permissions import HasScrapeToken
 from weather_tracker.scraping_logic.weather_web_scraper import GovWeatherRequest
@@ -24,13 +24,13 @@ class WeatherForecastView(APIView):
     permission_classes = [HasScrapeToken]
     http_method_names = ["get", "post"]
 
-    def get(self, request: Request):
+    def get(self, request: Request) -> Response:
         weather_dict = GovWeatherRequest().get()
         weather_report_list = MarineXmlAPIParser().parse(weather_dict)
         serializer = WeatherReportSerializer(weather_report_list, many=True)
         return Response(serializer.data)
 
-    def post(self, request: Request):
+    def post(self, request: Request) -> Response:
         try:
             weather_dict = GovWeatherRequest().get()
             weather_report_list = MarineXmlAPIParser().parse(weather_dict)
@@ -66,7 +66,7 @@ class WeatherForecastView(APIView):
 class DailyWeatherReportView(APIView):
     http_method_names = ["get"]
 
-    def get(self, request: Request):
+    def get(self, request: Request) -> Response:
         logger.info("Daily Weather Report")
 
         try:

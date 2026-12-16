@@ -5,8 +5,7 @@ from weather_tracker.tests.bulletins.helpers import REAL_BULLETINS
 
 
 class TestExtendedBulletins(SimpleTestCase):
-
-    def test_real_extended_bulletins__keep_each_day(self):
+    def test_real_extended_bulletins__keep_each_day(self) -> None:
         for bulletin in REAL_BULLETINS["extended"]:
             with self.subTest(text=bulletin["text"][:70]):
                 conditions = interpret_bulletin(bulletin["title"], bulletin["text"])

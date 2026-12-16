@@ -6,18 +6,20 @@ on:
   pull_request:
 
 jobs:
-  black:
+  ruff:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./django_weather_tracker 
+        working-directory: ./django_weather_tracker
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: pip install black==25.1.0
-      - run: black --check .
+      - run: pip install ruff==0.17.7
+      - run: ruff check --output-format=github .
+      - run: ruff format --check .
+
 
   eslint:
     runs-on: ubuntu-latest

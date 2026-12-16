@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from weather_tracker.bulletin_interpretation import (
     Conditions,
@@ -37,14 +37,16 @@ def stored_fields(conditions: Conditions) -> dict:
 
 
 class MarineXmlAPIParser(GenericParser):
-
-    def parse(self, raw_data) -> list[WeatherReport]:
+    # An entry with no content parses to None
+    def parse(self, raw_data: dict) -> list[WeatherReport | None]:
 
         report_list = self.parse_webpage_and_create_reports(raw_data)
 
         return report_list
 
-    def parse_webpage_and_create_reports(self, raw_report_dict):
+    def parse_webpage_and_create_reports(
+        self, raw_report_dict: dict
+    ) -> list[WeatherReport | None]:
         main_data = raw_report_dict.get("feed") or {}
         entry_list = main_data.get("entry", [])
         if isinstance(entry_list, dict):  # xmltodict gives a lone entry unwrapped
@@ -60,13 +62,15 @@ class MarineXmlAPIParser(GenericParser):
 
         return report_list
 
-    def parse_weather_entry(self, main_data, entry_dict):
+    def parse_weather_entry(
+        self, main_data: dict, entry_dict: dict
+    ) -> WeatherReport | None:
         if not main_data or not entry_dict:
             return None
 
         updated_str = main_data.get("updated")
         updated_time = datetime.strptime(updated_str, "%Y-%m-%dT%H:%M:%SZ").replace(
-            tzinfo=timezone.utc
+            tzinfo=UTC
         )
         title = entry_dict.get("title", "")
         summary = entry_dict.get("summary", {}).get("#text", "")

@@ -1,7 +1,9 @@
 repos:
-  - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 25.1.0
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
     hooks:
-      - id: black
-        language_version: python3.13
+      - id: ruff-check
+        args: [--fix]
+        files: ^django_weather_tracker/
+      - id: ruff-format
         files: ^django_weather_tracker/

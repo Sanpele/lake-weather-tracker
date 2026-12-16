@@ -9,8 +9,10 @@ before migrating. See docs/deploy-backups.md.
 import os
 import shutil
 import subprocess
-from datetime import datetime, timezone
+from argparse import ArgumentParser
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
@@ -23,7 +25,7 @@ SUFFIX = ".dump"
 class Command(BaseCommand):
     help = "Back up the database with pg_dump, keeping the newest backups."
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: ArgumentParser) -> None:
         parser.add_argument(
             "--dir",
             type=Path,
@@ -37,7 +39,7 @@ class Command(BaseCommand):
             help=f"How many backups to keep. Default: {DEFAULT_KEEP}",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         database = settings.DATABASES["default"]
         if "postgresql" not in database["ENGINE"]:
             raise CommandError(
@@ -50,7 +52,7 @@ class Command(BaseCommand):
 
         backup_dir = options["dir"].expanduser()
         backup_dir.mkdir(parents=True, exist_ok=True)
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
         backup = backup_dir / f"{database['NAME']}-{stamp}{SUFFIX}"
         # Written under another name first, so a failed dump never counts as a backup
         partial = backup.with_suffix(".partial")
@@ -61,6 +63,7 @@ class Command(BaseCommand):
                 env=_pg_env(database),
                 capture_output=True,
                 text=True,
+                check=False,
             )
             if result.returncode != 0:
                 raise CommandError(
@@ -76,7 +79,7 @@ class Command(BaseCommand):
             self.stdout.write(f"Removed old backup {old}")
 
 
-def _pg_dump_args(database, output):
+def _pg_dump_args(database: dict[str, Any], output: Path) -> list[str]:
     args = ["pg_dump", "--format=custom", "--no-password", f"--file={output}"]
     for option, key in (("--host", "HOST"), ("--port", "PORT"), ("--username", "USER")):
         if database.get(key):
@@ -85,7 +88,7 @@ def _pg_dump_args(database, output):
     return args
 
 
-def _pg_env(database):
+def _pg_env(database: dict[str, Any]) -> dict[str, str]:
     # The password goes through the environment to keep it out of the process list
     env = os.environ.copy()
     if database.get("PASSWORD"):
@@ -96,7 +99,8 @@ def _pg_env(database):
     return env
 
 
-def _remove_oldest(backup_dir, name, keep):
+def _remove_oldest(backup_dir: Path, name: str, keep: int) -> list[Path]:
+
     # Timestamps in the names sort in time order
     backups = sorted(backup_dir.glob(f"{name}-*{SUFFIX}"))
     old = backups[:-keep]

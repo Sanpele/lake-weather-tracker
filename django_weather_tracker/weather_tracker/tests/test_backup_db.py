@@ -3,6 +3,7 @@ import os
 import tempfile
 from io import StringIO
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 from django.core.management import call_command
@@ -36,7 +37,6 @@ if os.environ.get("FAKE_PG_DUMP_FAIL"):
 
 @override_settings(DATABASES={"default": POSTGRES})
 class TestBackupDb(SimpleTestCase):
-
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -60,18 +60,18 @@ class TestBackupDb(SimpleTestCase):
         env.start()
         self.addCleanup(env.stop)
 
-    def backup(self, *args):
+    def backup(self, *args: str) -> str:
         output = StringIO()
         call_command("backup_db", "--dir", str(self.backup_dir), *args, stdout=output)
         return output.getvalue()
 
-    def backups(self):
+    def backups(self) -> list[str]:
         return sorted(p.name for p in self.backup_dir.iterdir())
 
-    def pg_dump_call(self):
+    def pg_dump_call(self) -> dict[str, Any]:
         return json.loads(self.log.read_text())
 
-    def test_backup__dumps_the_database_to_a_timestamped_file(self):
+    def test_backup__dumps_the_database_to_a_timestamped_file(self) -> None:
         output = self.backup()
 
         [backup] = self.backups()
@@ -84,7 +84,9 @@ class TestBackupDb(SimpleTestCase):
         self.assertIn("--username=hpseven", args)
         self.assertEqual(args[-1], "weather")
 
-    def test_backup__passes_the_password_and_ssl_mode_outside_the_arguments(self):
+    def test_backup__passes_the_password_and_ssl_mode_outside_the_arguments(
+        self,
+    ) -> None:
         self.backup()
 
         call = self.pg_dump_call()
@@ -92,26 +94,30 @@ class TestBackupDb(SimpleTestCase):
         self.assertEqual(call["env"]["PGSSLMODE"], "require")
         self.assertNotIn("s3cret", " ".join(call["args"]))
 
-    def test_failed_dump__raises_and_leaves_no_file(self):
-        with mock.patch.dict(os.environ, {"FAKE_PG_DUMP_FAIL": "1"}):
-            with self.assertRaisesRegex(CommandError, "server version mismatch"):
-                self.backup()
+    def test_failed_dump__raises_and_leaves_no_file(self) -> None:
+        with (
+            mock.patch.dict(os.environ, {"FAKE_PG_DUMP_FAIL": "1"}),
+            self.assertRaisesRegex(CommandError, "server version mismatch"),
+        ):
+            self.backup()
 
         self.assertEqual(self.backups(), [])
 
-    def test_failed_dump__keeps_earlier_backups(self):
+    def test_failed_dump__keeps_earlier_backups(self) -> None:
         self.backup_dir.mkdir()
         earlier = [f"weather-2026010{n}T000000000000Z.dump" for n in range(1, 4)]
         for name in earlier:
             (self.backup_dir / name).write_text("good dump")
 
-        with mock.patch.dict(os.environ, {"FAKE_PG_DUMP_FAIL": "1"}):
-            with self.assertRaises(CommandError):
-                self.backup("--keep", "1")
+        with (
+            mock.patch.dict(os.environ, {"FAKE_PG_DUMP_FAIL": "1"}),
+            self.assertRaises(CommandError),
+        ):
+            self.backup("--keep", "1")
 
         self.assertEqual(self.backups(), earlier)
 
-    def test_keep__removes_the_oldest_backups(self):
+    def test_keep__removes_the_oldest_backups(self) -> None:
         self.backup_dir.mkdir()
         for n in range(1, 4):
             (self.backup_dir / f"weather-2026010{n}T000000000000Z.dump").touch()
@@ -126,21 +132,23 @@ class TestBackupDb(SimpleTestCase):
         self.assertIn("weather-20260103T000000000000Z.dump", backups)
         self.assertNotIn("weather-20260102T000000000000Z.dump", backups)
 
-    def test_keep__must_be_at_least_one(self):
+    def test_keep__must_be_at_least_one(self) -> None:
         with self.assertRaisesRegex(CommandError, "at least 1"):
             self.backup("--keep", "0")
 
-    def test_missing_pg_dump__raises(self):
-        with mock.patch.dict(os.environ, {"PATH": str(self.tmp / "empty")}):
-            with self.assertRaisesRegex(CommandError, "pg_dump was not found"):
-                self.backup()
+    def test_missing_pg_dump__raises(self) -> None:
+        with (
+            mock.patch.dict(os.environ, {"PATH": str(self.tmp / "empty")}),
+            self.assertRaisesRegex(CommandError, "pg_dump was not found"),
+        ):
+            self.backup()
 
     @override_settings(
         DATABASES={
             "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": "db.sqlite3"}
         }
     )
-    def test_other_databases__are_refused(self):
+    def test_other_databases__are_refused(self) -> None:
         with self.assertRaisesRegex(CommandError, "only supports PostgreSQL"):
             self.backup()
 

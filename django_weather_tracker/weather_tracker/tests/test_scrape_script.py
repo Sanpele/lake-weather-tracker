@@ -33,7 +33,7 @@ class TestScrapeScript(SimpleTestCase):
 
             do_GET = do_POST = respond
 
-            def log_message(self, *args) -> None:
+            def log_message(self, *args: object) -> None:
                 pass
 
         server = HTTPServer(("127.0.0.1", 0), Handler)
@@ -56,6 +56,7 @@ class TestScrapeScript(SimpleTestCase):
             env={**os.environ, "SCRAPE_URL": f"{self.url}/weather/"},
             capture_output=True,
             text=True,
+            check=False,
             timeout=30,
         )
 
