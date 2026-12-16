@@ -1,6 +1,7 @@
 import { formatTime, staleNotice } from '../../utils/freshness'
 import { describeVisibility, regionHazards } from '../../utils/hazards'
 import { describeWarning, regionWarnings } from '../../utils/warnings'
+import { describeWaveSteps } from '../../utils/waves'
 import { describeWind } from '../../utils/windUtils'
 import RegionMore from './RegionMore'
 
@@ -45,8 +46,18 @@ function WarningList({ warnings }) {
 }
 
 /**
+ * How waves change through the forecast, under the Peak wave height. Nothing when they don't.
+ */
+function WaveTiming({ steps }) {
+  const timing = describeWaveSteps(steps)
+  if (!timing) return null
+  return <p style={{ margin: '0 0 0.15rem 0', fontSize: '0.8rem' }}>{timing}</p>
+}
+
+/**
  * A region's weather and hazards, as the forecast words them.
  */
+
 function HazardList({ hazards }) {
   if (hazards.length === 0) return null
 
@@ -116,6 +127,8 @@ function WeatherPanel({ data, loading, error }) {
 
             <p style={{ margin: '0.15rem 0' }}><strong>Wind:</strong> {describeWind(conditions.wind)}</p>
             <p style={{ margin: '0.15rem 0' }}><strong>Wave Height:</strong> {conditions.peak_wave_height_m != null ? `${conditions.peak_wave_height_m} m` : 'N/A'}</p>
+            <WaveTiming steps={conditions.wave_steps} />
+
             <p style={{ margin: '0.15rem 0' }}><strong>Visibility:</strong> {describeVisibility(conditions)}</p>
             <HazardList hazards={regionHazards(conditions)} />
             <RegionMore conditions={conditions} />

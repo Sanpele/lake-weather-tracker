@@ -9,6 +9,8 @@ forecast_text and wave_text are the region's Bulletin text, without its issue
 line, and when it was issued, or null when the feed has no such Bulletin.
 hazards are the forecast's weather and hazard sentences, each with the kinds
 of hazard it mentions, in the order the forecast states them.
+wave_steps are the wave Bulletin's Steps for the whole region, in order;
+Steps for part of the region ("except") are left out.
 outlook is the extended forecast's days, each with its wind Steps; a day whose
 wind can't be read has its text and no Steps.
 updated_at is when Environment Canada last changed the newest feed we read.
@@ -25,7 +27,7 @@ from weather_tracker.bulletin_interpretation import (
     WindState,
     interpret_bulletin,
 )
-from weather_tracker.forecast_steps import WindStep, read_wind_steps
+from weather_tracker.forecast_steps import WindStep, read_wave_steps, read_wind_steps
 from weather_tracker.hazards import read_hazards
 from weather_tracker.models import WeatherReport
 
@@ -78,6 +80,7 @@ def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) 
             "peak": _rising_peak(forecast),
         },
         "peak_wave_height_m": waves.max_wave_height_m if waves else None,
+        "wave_steps": _wave_steps(waves),
         "visibility": forecast.visibility_text if forecast else None,
         "warnings": _active_warnings(region, reports),
         "hazards": _hazards(forecast),
@@ -87,7 +90,19 @@ def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) 
     }
 
 
+def _wave_steps(waves: WeatherReport | None) -> list[dict]:
+    if waves is None:
+        return []
+    body = interpret_bulletin(waves.title, waves.summary).body
+    return [
+        {"when": s.when, "height_m": s.height_m, "or_less": s.or_less}
+        for s in read_wave_steps(body)
+        if not s.exception
+    ]
+
+
 def _hazards(forecast: WeatherReport | None) -> list[dict]:
+
     if forecast is None:
         return []
     body = interpret_bulletin(forecast.title, forecast.summary).body
