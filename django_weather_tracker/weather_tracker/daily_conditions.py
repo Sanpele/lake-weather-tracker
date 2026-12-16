@@ -7,6 +7,8 @@ warnings are the region's Marine warnings that are in effect or a watch,
 including Whole-lake ones, most urgent first. Ended warnings are left out.
 forecast_text and wave_text are the region's Bulletin text, without its issue
 line, and when it was issued, or null when the feed has no such Bulletin.
+hazards are the forecast's weather and hazard sentences, each with the kinds
+of hazard it mentions, in the order the forecast states them.
 outlook is the extended forecast's days, each with its wind Steps; a day whose
 wind can't be read has its text and no Steps.
 updated_at is when Environment Canada last changed the newest feed we read.
@@ -24,6 +26,7 @@ from weather_tracker.bulletin_interpretation import (
     interpret_bulletin,
 )
 from weather_tracker.forecast_steps import WindStep, read_wind_steps
+from weather_tracker.hazards import read_hazards
 from weather_tracker.models import WeatherReport
 
 STALE_AFTER = timedelta(hours=2)
@@ -77,13 +80,22 @@ def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) 
         "peak_wave_height_m": waves.max_wave_height_m if waves else None,
         "visibility": forecast.visibility_text if forecast else None,
         "warnings": _active_warnings(region, reports),
+        "hazards": _hazards(forecast),
         "forecast_text": _bulletin_text(forecast),
         "wave_text": _bulletin_text(waves),
         "outlook": _outlook(extended),
     }
 
 
+def _hazards(forecast: WeatherReport | None) -> list[dict]:
+    if forecast is None:
+        return []
+    body = interpret_bulletin(forecast.title, forecast.summary).body
+    return [{"text": h.text, "kinds": list(h.kinds)} for h in read_hazards(body)]
+
+
 def _outlook(extended: WeatherReport | None) -> list[dict]:
+
     if extended is None:
         return []
     days = interpret_bulletin(extended.title, extended.summary).days
