@@ -26,9 +26,9 @@ class WeatherReport(models.Model):
     title = models.CharField(max_length=255)
     date = models.DateField()
     published_time = models.DateTimeField()
-    updated_time = models.DateTimeField()
-    # Update time of the newest feed this Bulletin appeared in
-    last_seen_at = models.DateTimeField()
+    # Update times of the first and newest feeds this Bulletin appeared in
+    updated_time = models.DateTimeField(db_index=True)
+    last_seen_at = models.DateTimeField(db_index=True)
     category = models.CharField(max_length=20, choices=Category.choices)
     summary = models.TextField()
 

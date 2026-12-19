@@ -1,10 +1,8 @@
 from datetime import UTC, datetime, timedelta
-from unittest.mock import patch
 
 from weather_tracker.models import FeedCheck
 from weather_tracker.tests.endpoints.helpers import (
     EASTERN_FORECAST,
-    GET_REQUEST,
     LATER_FEED_UPDATED,
     WeatherEndpointTestCase,
     feed,
@@ -16,13 +14,6 @@ LATER_FEED_UPDATED_AT = datetime(2026, 6, 16, 20, 26, 57, tzinfo=UTC)
 
 
 class TestFeedCheckHistory(WeatherEndpointTestCase):
-    def scrape_at(self, moment: datetime, xml: str) -> None:
-        with (
-            patch("django.utils.timezone.now", return_value=moment),
-            patch(GET_REQUEST, return_value=xml),
-        ):
-            self.scrape()
-
     def history(self) -> list[tuple[datetime, datetime]]:
         return list(
             FeedCheck.objects.order_by("checked_at").values_list(

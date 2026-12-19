@@ -18,6 +18,9 @@ entries sharing a time phrase hold both, and the phrases are as worded.
 updated_at is when Environment Canada last changed the newest feed we read.
 checked_at is when we last read and saved the feed, and decides whether the
 conditions are stale.
+at is the moment Past conditions are for, or null for the current ones. For Past
+conditions, updated_at, checked_at and stale are as they were at that moment.
+checked_at and stale are null for moments before we kept every feed check.
 """
 
 from datetime import datetime, timedelta
@@ -64,6 +67,7 @@ def build_daily_conditions(
     reports: list[WeatherReport], checked_at: datetime | None, now: datetime
 ) -> dict:
     return {
+        "at": None,
         "updated_at": max((r.last_seen_at for r in reports), default=None),
         "checked_at": checked_at,
         "stale": checked_at is None or now - checked_at > STALE_AFTER,
@@ -71,6 +75,22 @@ def build_daily_conditions(
             _region_conditions(region, name, reports)
             for region, name in _REGION_NAMES.items()
         ],
+    }
+
+
+def build_past_conditions(
+    reports: list[WeatherReport],
+    feed_updated_at: datetime | None,
+    checked_at: datetime | None,
+    at: datetime,
+) -> dict:
+    conditions = build_daily_conditions(reports, checked_at, at)
+    return {
+        **conditions,
+        "at": at,
+        # Bulletins may have stayed in later feeds, so last_seen_at can be after at
+        "updated_at": feed_updated_at,
+        "stale": conditions["stale"] if checked_at else None,
     }
 
 
