@@ -28,15 +28,14 @@ class WeatherReportManager:
                     saved += 1
         return saved, len(weather_report_list) - saved
 
-    def record_feed_check(self) -> None:
+    def record_feed_check(self, feed_updated_at: datetime) -> None:
         """Note that the feed was just read and saved successfully."""
-        FeedCheck.objects.update_or_create(
-            pk=1, defaults={"checked_at": timezone.now()}
+        FeedCheck.objects.create(
+            checked_at=timezone.now(), feed_updated_at=feed_updated_at
         )
 
     def last_feed_check(self) -> datetime | None:
-        check = FeedCheck.objects.filter(pk=1).first()
-        return check.checked_at if check else None
+        return FeedCheck.objects.aggregate(newest=Max("checked_at"))["newest"]
 
     def get_latest_weather_reports(self) -> list[WeatherReport]:
         """The Bulletins in the newest feed we read."""
