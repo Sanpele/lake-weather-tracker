@@ -1,3 +1,4 @@
+import { formatMoment } from '../../utils/calendar'
 import { formatTime, staleNotice } from '../../utils/freshness'
 import { describeVisibility, regionHazards } from '../../utils/hazards'
 import { describeWarning, regionWarnings } from '../../utils/warnings'
@@ -82,7 +83,9 @@ function WeatherPanel({ data, loading, error }) {
   if (error) return <div className="weather-panel weather-panel--error">{error}</div>
   if (!data || !data.daily_conditions) return null
 
-  const notice = staleNotice(data)
+  // A past day's banner is in Winnipeg time and carries its own notice
+  const format = data.at ? formatMoment : formatTime
+  const notice = data.at ? null : staleNotice(data)
 
   return (
     <div className="weather-panel">
@@ -104,9 +107,9 @@ function WeatherPanel({ data, loading, error }) {
         </p>
       )}
       <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.8rem' }}>
-        Updated: {data.updated_at ? formatTime(data.updated_at) : 'N/A'}
+        Updated: {data.updated_at ? format(data.updated_at) : 'N/A'}
         {' · '}
-        Checked: {data.checked_at ? formatTime(data.checked_at) : 'N/A'}
+        Checked: {data.checked_at ? format(data.checked_at) : data.at ? 'unknown' : 'N/A'}
       </p>
       <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
         {data.daily_conditions.map((conditions) => (
@@ -131,7 +134,7 @@ function WeatherPanel({ data, loading, error }) {
 
             <p style={{ margin: '0.15rem 0' }}><strong>Visibility:</strong> {describeVisibility(conditions)}</p>
             <HazardList hazards={regionHazards(conditions)} />
-            <RegionMore conditions={conditions} />
+            <RegionMore conditions={conditions} formatTime={format} />
 
           </div>
         ))}

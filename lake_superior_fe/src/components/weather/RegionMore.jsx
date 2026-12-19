@@ -1,4 +1,4 @@
-import { formatTime } from '../../utils/freshness'
+import { formatTime as formatLocalTime } from '../../utils/freshness'
 import { describeOutlookDay } from '../../utils/outlook'
 import { describeTimelineEntry, hasTimeline } from '../../utils/timeline'
 
@@ -6,7 +6,7 @@ import { describeTimelineEntry, hasTimeline } from '../../utils/timeline'
  * One Bulletin's text and when Environment Canada issued it.
  * Phrases like "this evening" only make sense next to the issue time.
  */
-function BulletinText({ label, bulletin }) {
+function BulletinText({ label, bulletin, formatTime }) {
   return (
     <p style={{ margin: '0.3rem 0' }}>
       <strong>{label}</strong>
@@ -60,7 +60,7 @@ function Outlook({ days }) {
  * A region's longer details, collapsed by default.
  */
 
-function RegionMore({ conditions }) {
+function RegionMore({ conditions, formatTime = formatLocalTime }) {
   const { forecast_text: forecast, wave_text: waves } = conditions
   // An older backend sends neither field
   if (forecast === undefined && waves === undefined) return null
@@ -72,11 +72,11 @@ function RegionMore({ conditions }) {
       {conditions.outlook?.length > 0 && <Outlook days={conditions.outlook} />}
       {/* Environment Canada's own wording last, as the reference for everything above */}
       {forecast ? (
-        <BulletinText label="Forecast" bulletin={forecast} />
+        <BulletinText label="Forecast" bulletin={forecast} formatTime={formatTime} />
       ) : (
-        <p style={{ margin: '0.3rem 0' }}>No forecast Bulletin in the latest feed.</p>
+        <p style={{ margin: '0.3rem 0' }}>No forecast Bulletin in the feed.</p>
       )}
-      {waves && <BulletinText label="Waves" bulletin={waves} />}
+      {waves && <BulletinText label="Waves" bulletin={waves} formatTime={formatTime} />}
     </details>
 
   )
