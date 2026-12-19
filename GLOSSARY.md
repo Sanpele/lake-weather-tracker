@@ -33,6 +33,10 @@ _Avoid_: Wind heading
 A Bulletin is current when it appeared in the newest feed we read, whenever it was published. A Bulletin that drops out of the feed is no longer current.
 _Avoid_: Latest, today's
 
+**Current at a moment**:
+A Bulletin was current at a past moment when it appeared in the newest feed we had read by then.
+_Avoid_: Closest, published on that day
+
 **Last checked**:
 When we last read and saved the marine feed successfully, whether or not it had anything new.
 _Avoid_: Last updated, last scraped
@@ -44,6 +48,10 @@ _Avoid_: Old, expired
 **Daily conditions**:
 What a region's current Bulletins tell us about its wind, waves, and visibility. Every region has Daily conditions, even when parts of them are Unknown.
 _Avoid_: Daily report, weather summary
+
+**Past conditions**:
+The Daily conditions from the Bulletins that were current on an earlier date, at the same Winnipeg time of day as the lookup. They are the forecast as issued, not what was observed.
+_Avoid_: Historical weather, actual conditions
 
 **Peak wave height**:
 The highest wave height a wave Bulletin states anywhere in its forecast period.
