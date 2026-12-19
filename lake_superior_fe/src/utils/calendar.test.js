@@ -3,31 +3,36 @@ import { formatMoment, pastDateFromUrl, pastMoment, urlForDate, winnipegDate } f
 
 describe('winnipegDate', () => {
   it('is the day in Winnipeg, not in UTC', () => {
-    expect(winnipegDate(new Date('2026-12-04T05:59:00Z'))).toBe('2026-12-03')
-    expect(winnipegDate(new Date('2026-12-04T06:00:00Z'))).toBe('2026-12-04')
+    expect(winnipegDate(new Date('2026-12-04T04:59:00Z'))).toBe('2026-12-03')
+    expect(winnipegDate(new Date('2026-12-04T05:00:00Z'))).toBe('2026-12-04')
   })
 })
 
 describe('pastMoment', () => {
   it('is the same time of day, rounded down to the half-hour', () => {
-    // 3:59 PM in Winnipeg
+    // 4:59 PM in Winnipeg
     expect(pastMoment('2026-12-03', new Date('2026-12-19T21:59:40Z'))).toBe('2026-12-03T21:30:00.000Z')
   })
 
   it('keeps the time of day across a clock change', () => {
-    // 3 PM standard time now, 3 PM daylight time then
-    expect(pastMoment('2026-07-01', new Date('2026-12-19T21:00:00Z'))).toBe('2026-07-01T20:00:00.000Z')
+    // 3 PM was UTC-6 in January 2026, and UTC-5 in July
     expect(pastMoment('2026-01-15', new Date('2026-07-01T20:00:00Z'))).toBe('2026-01-15T21:00:00.000Z')
   })
 
   it('is right on the day the clocks change', () => {
     // 1 AM and 11 PM on March 8, when clocks went forward at 2 AM
-    expect(pastMoment('2026-03-08', new Date('2026-12-19T07:00:00Z'))).toBe('2026-03-08T07:00:00.000Z')
-    expect(pastMoment('2026-03-08', new Date('2026-12-20T05:00:00Z'))).toBe('2026-03-09T04:00:00.000Z')
+    expect(pastMoment('2026-03-08', new Date('2026-12-19T06:00:00Z'))).toBe('2026-03-08T07:00:00.000Z')
+    expect(pastMoment('2026-03-08', new Date('2026-12-20T04:00:00Z'))).toBe('2026-03-09T04:00:00.000Z')
+  })
+
+  it('stays on UTC-5 after Manitoba stopped changing clocks', () => {
+    // 3 PM in July 2026, and 3 PM the winter after
+    expect(pastMoment('2026-07-01', new Date('2026-12-19T20:00:00Z'))).toBe('2026-07-01T20:00:00.000Z')
+    expect(pastMoment('2026-12-03', new Date('2027-07-01T20:00:00Z'))).toBe('2026-12-03T20:00:00.000Z')
   })
 
   it('stays on the picked day just after midnight', () => {
-    expect(pastMoment('2026-12-03', new Date('2026-12-19T06:10:00Z'))).toBe('2026-12-03T06:00:00.000Z')
+    expect(pastMoment('2026-12-03', new Date('2026-12-19T05:10:00Z'))).toBe('2026-12-03T05:00:00.000Z')
   })
 })
 
@@ -53,6 +58,6 @@ describe('urlForDate', () => {
 
 describe('formatMoment', () => {
   it('gives the day and time in Winnipeg', () => {
-    expect(formatMoment('2026-12-03T21:00:00Z').replace(/\s/g, ' ')).toBe('Thu, Dec 3, 2026, 3:00 PM')
+    expect(formatMoment('2026-12-03T20:00:00Z').replace(/\s/g, ' ')).toBe('Thu, Dec 3, 2026, 3:00 PM')
   })
 })

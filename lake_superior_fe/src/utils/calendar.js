@@ -1,6 +1,16 @@
-/** Calendar days use Winnipeg time, wherever the viewer is. */
-const TIME_ZONE = 'America/Winnipeg'
 const HALF_HOUR_MS = 30 * 60 * 1000
+const MANITOBA_STOPPED_CHANGING_CLOCKS = Date.parse('2026-11-01T07:00:00Z')
+
+/**
+ * Calendar days use Winnipeg time, wherever the viewer is.
+ * Manitoba has stayed on UTC-5 since November 2026. Browsers with older time
+ * zone data don't know that and would be an hour off, so it's spelled out here.
+ * @param {number} ms - Instant, in epoch milliseconds
+ * @returns {string} Time zone name (Etc/GMT+5 is UTC-5)
+ */
+function winnipegTimeZone(ms) {
+  return ms >= MANITOBA_STOPPED_CHANGING_CLOCKS ? 'Etc/GMT+5' : 'America/Winnipeg'
+}
 
 /**
  * The clock reading in Winnipeg at an instant, as if it were UTC.
@@ -9,7 +19,7 @@ const HALF_HOUR_MS = 30 * 60 * 1000
  */
 function winnipegClock(ms) {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: TIME_ZONE,
+    timeZone: winnipegTimeZone(ms),
     hourCycle: 'h23',
     year: 'numeric',
     month: 'numeric',
@@ -76,8 +86,9 @@ export function urlForDate(href, date) {
  * @returns {string} For example "Thu, Dec 3, 2026, 3:00 PM"
  */
 export function formatMoment(iso) {
-  return new Date(iso).toLocaleString('en-US', {
-    timeZone: TIME_ZONE,
+  const date = new Date(iso)
+  return date.toLocaleString('en-US', {
+    timeZone: winnipegTimeZone(date.getTime()),
     weekday: 'short',
     year: 'numeric',
     month: 'short',

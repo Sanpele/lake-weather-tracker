@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import PastDayBanner from './PastDayBanner'
 
-const AT = '2026-12-03T21:00:00Z'
+const AT = '2026-12-03T20:00:00Z'
 const render = (data) =>
   renderToStaticMarkup(<PastDayBanner at={AT} data={data} onBackToToday={() => {}} />).replace(/\s/g, ' ')
 
