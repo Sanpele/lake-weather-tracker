@@ -1,3 +1,5 @@
+import { formatMoment } from './calendar'
+
 /**
  * Format a timestamp in the viewer's locale.
  * @param {string} iso - ISO 8601 time
@@ -20,4 +22,17 @@ export function staleNotice(data, format = formatTime) {
     ? `The feed was last checked at ${format(data.checked_at)}.`
     : 'The feed has not been checked yet.'
   return `These conditions may be out of date. ${lastCheck}`
+}
+
+/**
+ * What is uncertain about a past moment's conditions.
+ * @param {{updated_at?: ?string, checked_at?: ?string, stale?: ?boolean}} data - /weather-report/?at= response
+ * @param {(iso: string) => string} format - Formats the check time
+ * @returns {?string} Notice text, or null when the conditions were fresh
+ */
+export function pastDayNotice(data, format = formatMoment) {
+  if (!data.updated_at) return 'We have no forecast saved for this time.'
+  if (!data.checked_at) return "We don't know whether this forecast was up to date at this time."
+  if (!data.stale) return null
+  return `This forecast may have been out of date by this time. The feed was last checked at ${format(data.checked_at)}.`
 }

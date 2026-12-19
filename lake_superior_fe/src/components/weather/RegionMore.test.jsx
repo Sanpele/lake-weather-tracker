@@ -51,7 +51,7 @@ describe('RegionMore', () => {
 
 
     expect(render({ forecast_text: null, wave_text: null })).toContain(
-      'No forecast Bulletin in the latest feed.'
+      'No forecast Bulletin in the feed.'
     )
   })
 

@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest'
+import { formatMoment, pastDateFromUrl, pastMoment, urlForDate, winnipegDate } from './calendar'
+
+describe('winnipegDate', () => {
+  it('is the day in Winnipeg, not in UTC', () => {
+    expect(winnipegDate(new Date('2026-12-04T04:59:00Z'))).toBe('2026-12-03')
+    expect(winnipegDate(new Date('2026-12-04T05:00:00Z'))).toBe('2026-12-04')
+  })
+})
+
+describe('pastMoment', () => {
+  it('is the same time of day, rounded down to the half-hour', () => {
+    // 4:59 PM in Winnipeg
+    expect(pastMoment('2026-12-03', new Date('2026-12-19T21:59:40Z'))).toBe('2026-12-03T21:30:00.000Z')
+  })
+
+  it('keeps the time of day across a clock change', () => {
+    // 3 PM was UTC-6 in January 2026, and UTC-5 in July
+    expect(pastMoment('2026-01-15', new Date('2026-07-01T20:00:00Z'))).toBe('2026-01-15T21:00:00.000Z')
+  })
+
+  it('is right on the day the clocks change', () => {
+    // 1 AM and 11 PM on March 8, when clocks went forward at 2 AM
+    expect(pastMoment('2026-03-08', new Date('2026-12-19T06:00:00Z'))).toBe('2026-03-08T07:00:00.000Z')
+    expect(pastMoment('2026-03-08', new Date('2026-12-20T04:00:00Z'))).toBe('2026-03-09T04:00:00.000Z')
+  })
+
+  it('stays on UTC-5 after Manitoba stopped changing clocks', () => {
+    // 3 PM in July 2026, and 3 PM the winter after
+    expect(pastMoment('2026-07-01', new Date('2026-12-19T20:00:00Z'))).toBe('2026-07-01T20:00:00.000Z')
+    expect(pastMoment('2026-12-03', new Date('2027-07-01T20:00:00Z'))).toBe('2026-12-03T20:00:00.000Z')
+  })
+
+  it('stays on the picked day just after midnight', () => {
+    expect(pastMoment('2026-12-03', new Date('2026-12-19T05:10:00Z'))).toBe('2026-12-03T05:00:00.000Z')
+  })
+})
+
+describe('pastDateFromUrl', () => {
+  it('reads a past date', () => {
+    expect(pastDateFromUrl('?date=2026-12-03', '2026-12-19')).toBe('2026-12-03')
+  })
+
+  it.each(['', '?date=', '?date=2026-12-19', '?date=2026-12-20', '?date=2026-02-30', '?date=2026-13-01', '?date=soon', '?date=0001-01-01'])(
+    'shows today for %j',
+    (search) => {
+      expect(pastDateFromUrl(search, '2026-12-19')).toBeNull()
+    }
+  )
+})
+
+describe('urlForDate', () => {
+  it('adds and removes the date, keeping the rest of the URL', () => {
+    expect(urlForDate('https://x.test/?a=1#map', '2026-12-03')).toBe('https://x.test/?a=1&date=2026-12-03#map')
+    expect(urlForDate('https://x.test/?a=1&date=2026-12-03#map', null)).toBe('https://x.test/?a=1#map')
+  })
+})
+
+describe('formatMoment', () => {
+  it('gives the day and time in Winnipeg', () => {
+    expect(formatMoment('2026-12-03T20:00:00Z').replace(/\s/g, ' ')).toBe('Thu, Dec 3, 2026, 3:00 PM')
+  })
+})
