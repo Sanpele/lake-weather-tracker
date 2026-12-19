@@ -46,7 +46,7 @@ class WeatherForecastView(APIView):
         try:
             manager = WeatherReportManager()
             saved, already_saved = manager.save_list(weather_report_list)
-            manager.record_feed_check()
+            manager.record_feed_check(weather_report_list[0].updated_time)
         except DatabaseError:
             logger.exception("Could not save the marine feed")
             return Response(

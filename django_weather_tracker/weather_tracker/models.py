@@ -64,6 +64,8 @@ class WeatherReport(models.Model):
 
 
 class FeedCheck(models.Model):
-    """When the marine feed was last read and saved successfully. Holds one row."""
+    """One successful read and save of the marine feed, whether or not it was new."""
 
-    checked_at = models.DateTimeField()
+    checked_at = models.DateTimeField(db_index=True)
+    # The feed's own update time, which often stays the same for hours
+    feed_updated_at = models.DateTimeField()
