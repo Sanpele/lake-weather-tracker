@@ -3,11 +3,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-from django.http import HttpResponse
-
 from weather_tracker.tests.endpoints.helpers import (
     EASTERN_FORECAST,
-    GET_REQUEST,
     WeatherEndpointTestCase,
     feed,
 )
@@ -24,11 +21,6 @@ class TestFeedFreshness(WeatherEndpointTestCase):
             response = self.client.get("/weather-report/")
         self.assertEqual(response.status_code, 200)
         return response.json()
-
-    def scrape_at(self, moment: datetime, xml: str) -> HttpResponse:
-
-        with self.at(moment), patch(GET_REQUEST, return_value=xml):
-            return self.scrape()
 
     def test_never_checked__is_stale_with_no_check_time(self) -> None:
         report = self.report_at(SCRAPED_AT)

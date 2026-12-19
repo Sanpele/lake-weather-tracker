@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Any
 from unittest.mock import patch
 
@@ -47,6 +48,13 @@ class WeatherEndpointTestCase(TestCase):
         return self.client.post(
             "/weather/", HTTP_AUTHORIZATION=f"Bearer {SCRAPE_TOKEN}"
         )
+
+    def scrape_at(self, moment: datetime, xml: str) -> HttpResponse:
+        with (
+            patch("django.utils.timezone.now", return_value=moment),
+            patch(GET_REQUEST, return_value=xml),
+        ):
+            return self.scrape()
 
     def ingest(self, xml: str) -> dict[str, Any]:
         with patch(GET_REQUEST, return_value=xml):

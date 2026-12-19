@@ -2,7 +2,7 @@ import logging
 from datetime import datetime
 
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Min
 from django.utils import timezone
 
 from weather_tracker.models import FeedCheck, WeatherReport
@@ -43,3 +43,37 @@ class WeatherReportManager:
             "newest"
         ]
         return list(WeatherReport.objects.filter(last_seen_at=newest_feed))
+
+    def feed_read_by(self, moment: datetime) -> tuple[datetime | None, datetime | None]:
+        """The newest feed we had read by a moment, as (its update time, checked at).
+
+        Before we kept every feed check, the feed is worked out from the stored
+        Bulletins, and when it was checked is unknown.
+        """
+        check = (
+            FeedCheck.objects.filter(checked_at__lte=moment)
+            .order_by("-checked_at")
+            .first()
+        )
+        if check:
+            return check.feed_updated_at, check.checked_at
+
+        feeds = [
+            WeatherReport.objects.filter(**{f"{field}__lte": moment}).aggregate(
+                newest=Max(field)
+            )["newest"]
+            for field in ("updated_time", "last_seen_at")
+        ]
+        return max((f for f in feeds if f), default=None), None
+
+    def get_reports_in_feed(self, feed_updated_at: datetime) -> list[WeatherReport]:
+        """The Bulletins that were in the feed with this update time."""
+        return list(
+            WeatherReport.objects.filter(
+                updated_time__lte=feed_updated_at, last_seen_at__gte=feed_updated_at
+            )
+        )
+
+    def first_feed(self) -> datetime | None:
+        """Update time of the oldest feed we have Bulletins from."""
+        return WeatherReport.objects.aggregate(oldest=Min("updated_time"))["oldest"]
