@@ -2,7 +2,7 @@ from enum import Enum
 
 from django.db import models
 
-from weather_tracker.bulletin_interpretation import (
+from weather_tracker.interpretation.bulletins import (
     Region,
     ReportType,
     WarningStatus,

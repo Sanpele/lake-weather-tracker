@@ -15,9 +15,9 @@ from typing import Any
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 
-from weather_tracker.bulletin_interpretation import interpret_bulletin
+from weather_tracker.feed.parse import stored_fields
+from weather_tracker.interpretation.bulletins import interpret_bulletin
 from weather_tracker.models import Bulletin
-from weather_tracker.parsers.marine_xml_api_parser import stored_fields
 
 SAMPLES_PER_FIELD = 3
 
