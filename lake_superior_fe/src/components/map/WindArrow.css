@@ -1,0 +1,16 @@
+/* Moves the arrow grid by exactly one grid step, so the loop has no visible jump */
+@keyframes wind-drift {
+  to {
+    transform: translate(var(--drift-x), var(--drift-y));
+  }
+}
+
+.wind-drift {
+  animation: wind-drift var(--drift-seconds) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wind-drift {
+    animation: none;
+  }
+}

@@ -3,7 +3,9 @@ import {
   describeWind,
   getRegionBounds,
   hasWindArrows,
-  windArrowHeading
+  layOutArrows,
+  windArrowHeading,
+  windDrift
 } from './windUtils'
 
 describe('windArrowHeading', () => {
@@ -78,5 +80,66 @@ describe('getRegionBounds', () => {
 
   it('has no bounds for an id it does not know', () => {
     expect(getRegionBounds('Eastern Lake Superior')).toBeUndefined()
+  })
+})
+
+describe('windDrift', () => {
+  it.each([
+    ['north', 0, 1],
+    ['northeast', -1, 1],
+    ['east', -1, 0],
+    ['southeast', -1, -1],
+    ['south', 0, -1],
+    ['southwest', 1, -1],
+    ['west', 1, 0],
+    ['northwest', 1, 1]
+  ])('moves a %s wind one grid step the way it blows', (direction, x, y) => {
+    const drift = windDrift(direction, 20)
+
+    // Screen y grows downward, and adding 0 turns -0 into 0
+    expect([drift.x + 0, drift.y + 0]).toEqual([x * 100, y * 100])
+  })
+
+  it('moves in proportion to the wind speed', () => {
+    const speed = (direction, knots) => {
+      const { x, y, seconds } = windDrift(direction, knots)
+      return Math.hypot(x, y) / seconds
+    }
+
+    expect(speed('west', 40) / speed('west', 10)).toBeCloseTo(4, 1)
+    expect(speed('northwest', 20)).toBeCloseTo(speed('west', 20), 0)
+  })
+
+  it('stays still with no speed', () => {
+    expect(windDrift('west', 0).seconds).toBe(0)
+  })
+})
+
+describe('layOutArrows', () => {
+  const bounds = getRegionBounds('eastern_lake_superior')
+
+  it.each(['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'])(
+    'fills the region at the end of the loop just as at the start, in a %s wind',
+    (direction) => {
+      const drift = windDrift(direction, 30)
+      const inside = ({ x, y }) =>
+        x >= bounds.minX && x <= bounds.maxX && y >= bounds.minY && y <= bounds.maxY
+      const tails = layOutArrows(bounds, direction, 30).map(({ line }) => ({ x: line.x1, y: line.y1 }))
+      const key = ({ x, y }) => `${x},${y}`
+      const start = tails.filter(inside).map(key).sort()
+      const end = tails.map(({ x, y }) => ({ x: x + drift.x, y: y + drift.y })).filter(inside).map(key).sort()
+
+      expect(start.length).toBeGreaterThan(20)
+      expect(end).toEqual(start)
+    }
+  )
+  it('lines up across regions with the same wind', () => {
+    const crossing = (regionId) =>
+      layOutArrows(getRegionBounds(regionId), 'northwest', 30)
+        .filter(({ line }) => line.x1 < 590 && line.x2 > 590)
+        .map(({ line }) => `${line.x1},${line.y1}`)
+
+    expect(crossing('western_lake_superior').length).toBeGreaterThan(3)
+    expect(crossing('eastern_lake_superior')).toEqual(crossing('western_lake_superior'))
   })
 })
