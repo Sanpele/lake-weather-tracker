@@ -99,15 +99,15 @@ class TestScrapeScript(SimpleTestCase):
         self.assertIn("SCRAPE_TOKEN is not set", result.stderr)
         self.assertEqual(self.requests, [])
 
-    def test_env_in_the_app_folder__is_still_read(self) -> None:
+    def test_env_in_the_backend_folder__is_not_read(self) -> None:
         result = self.run_script(
             "SCRAPE_TOKEN=secret",
             f"HEALTHCHECK_URL={self.url}/ping",
             env_dir=self.project,
         )
 
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.requests, [SCRAPE, PING])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.requests, [])
 
     def test_no_env_file__exits_with_an_error_without_scraping(self) -> None:
         result = subprocess.run(

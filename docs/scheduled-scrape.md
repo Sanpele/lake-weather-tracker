@@ -25,11 +25,7 @@ The Healthchecks.io check has a period of 30 minutes and a grace time of 1 hour.
    bash /var/www/sites/mysite/backend/scripts/scrape.sh
    ```
 
-4. Set the scheduled task's command. Until #102, it runs the script from whichever backend folder is checked out:
-
-   ```bash
-   bash /var/www/sites/mysite/$(test -d /var/www/sites/mysite/backend && echo backend || echo django_weather_tracker)/scripts/scrape.sh
-   ```
+4. Set the scheduled task's command to that same line.
 
 ## When an alert arrives
 
@@ -40,4 +36,4 @@ Run the script by hand to see the error:
 - **503:** the feed couldn't be saved to the database.
 - **Success:** check that the scheduled task is still enabled.
 
-More detail is in `django_weather_tracker/django.log`.
+More detail is in `backend/django.log`.

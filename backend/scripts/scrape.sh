@@ -2,13 +2,8 @@
 # Run by the scheduled task on PythonAnywhere. See docs/scheduled-scrape.md.
 set -euo pipefail
 
-# The .env sits at the repo root, so it outlives renaming the backend folder (#97).
-# Until #102, one in the backend folder is still read.
-scripts="$(dirname "${BASH_SOURCE[0]}")"
-env_file="$scripts/../../.env"
-if [[ ! -f "$env_file" ]]; then
-    env_file="$scripts/../.env"
-fi
+# The .env sits at the repo root, outside the backend folder
+env_file="$(dirname "${BASH_SOURCE[0]}")/../../.env"
 scrape_url="${SCRAPE_URL:-https://hpseven.pythonanywhere.com/scrape/}"
 
 env_value() {
