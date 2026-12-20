@@ -70,6 +70,22 @@ export function pastDateFromUrl(search, today) {
 }
 
 /**
+ * The day before or after the one on screen
+ * @param {?string} date - YYYY-MM-DD, or null for today
+ * @param {number} step - -1 for the day before, 1 for the day after
+ * @param {string} today - Today in Winnipeg, as YYYY-MM-DD
+ * @param {?string} earliestDate - The first saved day
+ * @returns {?string} YYYY-MM-DD, or null when there's no such day to show
+ */
+export function neighbourDay(date, step, today, earliestDate) {
+  if (!earliestDate) return null
+  const moved = new Date(`${date ?? today}T00:00:00Z`)
+  moved.setUTCDate(moved.getUTCDate() + step)
+  const neighbour = moved.toISOString().slice(0, 10)
+  return neighbour >= earliestDate && neighbour <= today ? neighbour : null
+}
+
+/**
  * @param {string} href - The page's URL
  * @param {?string} date - YYYY-MM-DD, or null for today
  * @returns {string} The URL that opens that day

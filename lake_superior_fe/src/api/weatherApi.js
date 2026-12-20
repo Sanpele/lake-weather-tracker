@@ -14,3 +14,22 @@ export async function getWeather(at = null) {
   if (at && !data.at) throw new Error('Past days are not available yet')
   return data
 }
+
+// Past conditions don't change, so each moment is only fetched once per visit
+const pastWeather = new Map()
+
+/**
+ * Past conditions, from memory when they've been loaded before. Also used to
+ * load a day in advance.
+ * @param {string} at - ISO time
+ * @returns {Promise<object>} The /weather-report/ response
+ */
+export function getPastWeather(at) {
+  if (!pastWeather.has(at)) {
+    const loading = getWeather(at)
+    pastWeather.set(at, loading)
+    // A failed load can be tried again
+    loading.catch(() => pastWeather.delete(at))
+  }
+  return pastWeather.get(at)
+}

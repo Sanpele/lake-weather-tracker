@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMoment, pastDateFromUrl, pastMoment, urlForDate, winnipegDate } from './calendar'
+import { formatMoment, neighbourDay, pastDateFromUrl, pastMoment, urlForDate, winnipegDate } from './calendar'
 
 describe('winnipegDate', () => {
   it('is the day in Winnipeg, not in UTC', () => {
@@ -59,5 +59,27 @@ describe('urlForDate', () => {
 describe('formatMoment', () => {
   it('gives the day and time in Winnipeg', () => {
     expect(formatMoment('2026-12-03T20:00:00Z').replace(/\s/g, ' ')).toBe('Thu, Dec 3, 2026, 3:00 PM')
+  })
+})
+
+describe('neighbourDay', () => {
+  const TODAY = '2026-12-19'
+  const step = (date, by) => neighbourDay(date, by, TODAY, '2026-01-12')
+
+  it('moves one day, across months too', () => {
+    expect(step('2026-12-03', -1)).toBe('2026-12-02')
+    expect(step('2026-11-30', 1)).toBe('2026-12-01')
+    expect(step('2026-03-08', 1)).toBe('2026-03-09')
+  })
+
+  it('starts from today when no past day is shown', () => {
+    expect(step(null, -1)).toBe('2026-12-18')
+    expect(step('2026-12-18', 1)).toBe(TODAY)
+  })
+
+  it('stops at today and at the first saved day', () => {
+    expect(step(null, 1)).toBeNull()
+    expect(step('2026-01-12', -1)).toBeNull()
+    expect(neighbourDay(null, -1, TODAY, null)).toBeNull()
   })
 })

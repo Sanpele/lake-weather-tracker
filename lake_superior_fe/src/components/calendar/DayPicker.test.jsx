@@ -14,6 +14,13 @@ describe('DayPicker', () => {
     expect(html).toContain('value="2026-12-19"')
   })
 
+  it('greys out the step that has no day', () => {
+    const html = render({ earliestDate: '2026-01-04', onPrevious: () => {}, onNext: null })
+
+    expect(html).toMatch(/aria-label="Previous day"[^>]*aria-disabled="false"/)
+    expect(html).toMatch(/aria-label="Next day"[^>]*aria-disabled="true"/)
+  })
+
   it('is hidden when the backend does not say which days it has', () => {
     expect(render({ earliestDate: null })).toBe('')
   })
