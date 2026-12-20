@@ -1,3 +1,4 @@
+import MissingArrowsLabel from './MissingArrowsLabel'
 import WindArrow from './WindArrow'
 import { hasWindArrows } from '../../utils/windUtils'
 
@@ -616,6 +617,15 @@ function LakeSuperiorMap({ dailyConditions }) {
               ))}
             </g>
           )}
+          {dailyConditions
+            ?.filter((conditions) => !hasWindArrows(conditions))
+            .map((conditions) => (
+              <MissingArrowsLabel
+                key={conditions.region.id}
+                regionId={conditions.region.id}
+                wind={conditions.wind}
+              />
+            ))}
         </svg>
       </div>
     </div>

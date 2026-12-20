@@ -52,6 +52,22 @@ export function hasWindArrows(conditions) {
 }
 
 /**
+ * Why a region has no wind arrows, to show on the map in their place
+ * @param {{state: string, speed_knots: ?number}} wind
+ * @returns {{title: string, detail: string}} Label text
+ */
+export function describeMissingArrows(wind) {
+  switch (wind.state) {
+    case 'light':
+      return { title: 'Light wind', detail: 'too light to have a direction' }
+    case 'variable':
+      return { title: `Variable wind ${wind.speed_knots} kt`, detail: 'no steady direction' }
+    default:
+      return { title: 'Wind unknown', detail: 'no wind forecast to show' }
+  }
+}
+
+/**
  * Describe a region's Opening wind, and its Peak wind when the backend sends one
  * (only when it's stronger), e.g. "southwest 15 kt, rising to 25 kt near noon".
  * @param {{state: string, from_direction: ?string, speed_knots: ?number, peak?: ?object}} wind
