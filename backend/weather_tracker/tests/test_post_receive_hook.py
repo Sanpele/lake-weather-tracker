@@ -63,14 +63,6 @@ class TestPostReceiveHook(SimpleTestCase):
             timeout=30,
         )
 
-    def test_old_layout__runs_deploy_from_django_weather_tracker(self) -> None:
-        self.push_layout("django_weather_tracker")
-
-        result = self.run_hook()
-
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "deployed from django_weather_tracker\n")
-
     def test_new_layout__runs_deploy_from_backend(self) -> None:
         self.push_layout("backend")
 
@@ -79,17 +71,13 @@ class TestPostReceiveHook(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "deployed from backend\n")
 
-    def test_switch_to_new_layout__runs_deploy_from_backend(self) -> None:
+    def test_old_folder_name__is_no_longer_deployed(self) -> None:
         self.push_layout("django_weather_tracker")
-        self.run_hook()
-        # Like the server's .env and logs, which the checkout leaves behind
-        (self.site / "django_weather_tracker" / "django.log").write_text("")
-        self.push_layout("backend")
 
         result = self.run_hook()
 
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "deployed from backend\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("No deploy.sh", result.stderr)
 
     def test_no_deploy_script__exits_with_an_error(self) -> None:
         self.push_layout("elsewhere")

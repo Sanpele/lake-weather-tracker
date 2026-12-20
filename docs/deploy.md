@@ -6,7 +6,7 @@ Deploy by pushing to PythonAnywhere:
 git push pythonanywhere main
 ```
 
-This runs the `post-receive` hook in the bare repo on the server, at `/home/Hpseven/bare-repos_2/mysite.git/hooks/post-receive`. The hook checks out the pushed code into `/var/www/sites/mysite`, then runs `scripts/deploy.sh` from the backend folder in that checkout. Until #102, the hook accepts the backend folder as either `backend` or `django_weather_tracker`, so the rename in #97 deploys like any other push. The script:
+This runs the `post-receive` hook in the bare repo on the server, at `/home/Hpseven/bare-repos_2/mysite.git/hooks/post-receive`. The hook checks out the pushed code into `/var/www/sites/mysite`, then runs `backend/scripts/deploy.sh` from that checkout. The script:
 
 1. Activates the `lake` virtualenv.
 2. Installs requirements.
@@ -20,7 +20,7 @@ The script stops at the first failure. The web app is then not reloaded and keep
 
 ## The hook
 
-The hook itself is kept in the repo as `scripts/post-receive` in the backend folder, but the server runs its own copy. It only checks out the code and runs `deploy.sh`, so it should rarely change. When it does, install it again.
+The hook itself is kept in the repo as `backend/scripts/post-receive`, but the server runs its own copy. It only checks out the code and runs `deploy.sh`, so it should rarely change. When it does, install it again.
 
 To install it, deploy once so the server has the new copy. Then, in a PythonAnywhere Bash console:
 
@@ -34,7 +34,7 @@ Then push a trivial change and check that the output shows every `==>` step thro
 
 ## The WSGI file
 
-The web app loads the backend through `/var/www/hpseven_pythonanywhere_com_wsgi.py`, which only exists on the server. Saving it reloads the site. Until #102, its Django section loads whichever backend folder is checked out:
+The web app loads the backend through `/var/www/hpseven_pythonanywhere_com_wsgi.py`, which only exists on the server. Saving it reloads the site. Its Django section:
 
 ```python
 # +++++++++++ DJANGO +++++++++++
@@ -45,15 +45,10 @@ from environs import env
 
 env.read_env("/var/www/sites/mysite/django_weather_tracker.env", recurse=False)
 
-# The backend folder is renamed in #97. Load whichever is checked out, until #102.
-site = "/var/www/sites/mysite"
-if os.path.isdir(f"{site}/backend/config"):
-    path, settings_module = f"{site}/backend", "config.settings"
-else:
-    path, settings_module = f"{site}/django_weather_tracker", "mysite.settings"
+path = "/var/www/sites/mysite/backend"
 if path not in sys.path:
     sys.path.append(path)
-os.environ["DJANGO_SETTINGS_MODULE"] = settings_module
+os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings"
 
 from django.core.wsgi import get_wsgi_application
 
@@ -62,4 +57,4 @@ application = get_wsgi_application()
 
 ## The .env file
 
-The server's `.env` lives at the repo root, `/var/www/sites/mysite/.env`. It is git-ignored, so the checkout leaves it alone, and renaming the backend folder doesn't strand it. Django finds it by searching up from its settings, and `scripts/scrape.sh` reads it from there too. Until #102, both also accept a `.env` inside the backend folder.
+The server's `.env` lives at the repo root, `/var/www/sites/mysite/.env`. It is git-ignored, so the checkout leaves it alone, and it stays out of the backend folder's way. Django finds it by searching up from its settings, and `backend/scripts/scrape.sh` reads it from there too.

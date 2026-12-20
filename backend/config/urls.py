@@ -24,7 +24,4 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("scrape/", ScrapeView.as_view()),
     path("daily-conditions/", DailyConditionsView.as_view()),
-    # The old paths, until the frontend and scheduled scrape have moved over (#102)
-    path("weather/", ScrapeView.as_view()),
-    path("weather-report/", DailyConditionsView.as_view()),
 ]

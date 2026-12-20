@@ -7,12 +7,9 @@ site="${SITE:-/var/www/sites/mysite}"
 mkdir -p "$site"
 GIT_WORK_TREE="$site" git checkout -f
 
-# The rest of the deploy is versioned with the code it deploys. The backend folder
-# was renamed from django_weather_tracker (#97), so either is accepted until #102.
-for folder in backend django_weather_tracker; do
-    if [[ -f "$site/$folder/scripts/deploy.sh" ]]; then
-        exec bash "$site/$folder/scripts/deploy.sh"
-    fi
-done
-echo "No deploy.sh found in $site" >&2
-exit 1
+# The rest of the deploy is versioned with the code it deploys
+if [[ ! -f "$site/backend/scripts/deploy.sh" ]]; then
+    echo "No deploy.sh found in $site/backend" >&2
+    exit 1
+fi
+exec bash "$site/backend/scripts/deploy.sh"
