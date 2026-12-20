@@ -7,11 +7,12 @@ A sentence with no known kind is left out and logged; the full forecast text
 still shows it.
 """
 
-import logging
 import re
 from dataclasses import dataclass
 
-logger = logging.getLogger(__name__)
+import structlog
+
+logger = structlog.get_logger(__name__)
 
 # Longer names first, so "freezing rain" isn't also read as rain
 _KINDS = [
@@ -51,7 +52,5 @@ def read_hazards(text: str) -> tuple[HazardLine, ...]:
         if kinds:
             lines.append(HazardLine(sentence, kinds))
         else:
-            logger.warning(
-                "Could not read a hazard from forecast sentence: %s", sentence
-            )
+            logger.warning("Could not read a hazard", sentence=sentence)
     return tuple(lines)

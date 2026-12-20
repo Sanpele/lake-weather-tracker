@@ -1,30 +1,30 @@
 # Lake Weather Tracker frontend (React + Vite)
 
-Weather visualization over a map of the lake, currently Lake Superior — wind, waves, visibility from the backend API.
+Shows each region's Daily conditions on a map of the lake, currently Lake Superior: wind, waves, visibility and warnings, from the backend's `/daily-conditions/`. A day picker shows Past conditions for earlier dates.
+
+See the main README for how to run and test it.
 
 ## Project structure
 
 ```
 src/
-├── api/              # Backend API client
-│   └── weatherApi.js
+├── api/
+│   └── weatherApi.js         # Calls /daily-conditions/
 ├── components/
-│   ├── map/          # Lake Superior map (e.g. Leaflet/Mapbox)
-│   │   └── LakeSuperiorMap.jsx
-│   ├── weather/      # Weather readouts (wind, waves, visibility)
-│   │   └── WeatherPanel.jsx
-│   └── ui/           # Shared UI components
+│   ├── calendar/             # Day picker and the banner shown on past days
+│   ├── map/                  # The lake map, wind arrows, and the label when arrows are missing
+│   └── weather/              # Region panels, their "More" details, and the loading waves
 ├── constants/
-│   └── config.js     # API base URL, map defaults
-├── hooks/
-│   └── useWeather.js
+│   └── config.js             # The backend's address
+├── hooks/                    # Fetching conditions and choosing the day
 ├── pages/
 │   └── HomePage.jsx
-├── utils/            # Helpers, formatters
+├── utils/                    # Turning the response into what's shown: wind, waves, warnings, timeline
 ├── App.jsx
-├── App.css
 ├── main.jsx
-└── index.css
+└── *.css
 ```
 
-Set `VITE_API_URL` in `.env` for the backend base URL (default: `http://localhost:8000`).
+Tests sit beside the code they test, as `*.test.js` or `*.test.jsx`.
+
+Set `VITE_API_URL` in `.env` for the backend's address (default: `http://localhost:8000`).

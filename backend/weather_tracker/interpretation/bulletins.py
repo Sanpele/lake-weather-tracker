@@ -4,11 +4,12 @@ This module knows Environment Canada's wording. It has no Django or XML
 knowledge, so its whole interface is `interpret_bulletin(title, text)`.
 """
 
-import logging
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
+
+import structlog
 
 MONTH_NAMES = [
     "january",
@@ -26,7 +27,7 @@ MONTH_NAMES = [
 ]
 
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 
 
 class Region(StrEnum):
@@ -225,7 +226,7 @@ def _read_title(title: str) -> tuple[ReportType, WarningStatus | None]:
         return ReportType.DETAILED, None
     if "waves for" in lowered:
         return ReportType.WAVES, None
-    logger.warning("Unrecognized bulletin title: %s", title)
+    logger.warning("Unrecognized Bulletin title", title=title)
     return ReportType.UNDEFINED, None
 
 
@@ -239,7 +240,7 @@ def _read_forecast(common: dict, body: str) -> ForecastConditions:
     flattened = body.replace("\n", " ").strip()
     wind = _read_opening_wind(flattened)
     if flattened and wind.state == WindState.UNKNOWN:
-        logger.warning("Could not read opening wind from bulletin: %s", common["raw"])
+        logger.warning("Could not read the Opening wind", text=common["raw"])
 
     blocks = [b.strip() for b in re.split(r"\s{2,}", flattened) if b.strip()]
     wind_text = ""
@@ -264,7 +265,7 @@ def _read_waves(common: dict, body: str) -> WaveConditions:
     flattened = body.replace("\n", " ").strip()
     heights = [float(number) for number in _NUMBER_RE.findall(flattened)]
     if flattened and not heights:
-        logger.warning("Could not read wave height from bulletin: %s", common["raw"])
+        logger.warning("Could not read the wave height", text=common["raw"])
 
     sentences = re.split(r"\.\s+|<br/>\s*", flattened)
     return WaveConditions(

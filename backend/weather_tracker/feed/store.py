@@ -1,4 +1,3 @@
-import logging
 from datetime import datetime, timedelta
 
 from django.db import transaction
@@ -13,9 +12,6 @@ SAME_FEED = timedelta(minutes=2)
 
 
 class BulletinManager:
-    def __init__(self) -> None:
-        self.logger = logging.getLogger()
-
     def save_list(self, bulletins: list[Bulletin]) -> tuple[int, int]:
         """Save each Bulletin not already stored. Returns (saved, already_saved)."""
         saved = 0
