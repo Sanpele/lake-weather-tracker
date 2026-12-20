@@ -8,7 +8,7 @@ class TestSiteOrigins(SimpleTestCase):
 
     def preflight(self, origin: str) -> str | None:
         response = self.client.options(
-            "/weather-report/",
+            "/daily-conditions/",
             HTTP_ORIGIN=origin,
             HTTP_ACCESS_CONTROL_REQUEST_METHOD="GET",
         )

@@ -24,7 +24,7 @@ class TestCurrentBulletins(WeatherEndpointTestCase):
             )
         )
 
-        response = self.client.get("/weather-report/").json()
+        response = self.client.get("/daily-conditions/").json()
         _, eastern = response["daily_conditions"]
         self.assertEqual(response["updated_at"], LATER_FEED_UPDATED)
         self.assertEqual(eastern["wind"]["from_direction"], "south")

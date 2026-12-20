@@ -18,7 +18,7 @@ class TestFeedFreshness(WeatherEndpointTestCase):
 
     def report_at(self, moment: datetime) -> dict[str, Any]:
         with self.at(moment):
-            response = self.client.get("/weather-report/")
+            response = self.client.get("/daily-conditions/")
         self.assertEqual(response.status_code, 200)
         return response.json()
 

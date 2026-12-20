@@ -10,7 +10,7 @@ from django.conf import settings
 from django.test import SimpleTestCase
 
 SCRIPT = Path(settings.BASE_DIR) / "scripts" / "scrape.sh"
-SCRAPE = ("POST", "/weather/", "Bearer secret")
+SCRAPE = ("POST", "/scrape/", "Bearer secret")
 PING = ("GET", "/ping", None)
 
 
@@ -27,7 +27,7 @@ class TestScrapeScript(SimpleTestCase):
                 test.requests.append(
                     (self.command, self.path, self.headers["Authorization"])
                 )
-                is_scrape = self.path == "/weather/"
+                is_scrape = self.path == "/scrape/"
                 self.send_response(test.scrape_status if is_scrape else 200)
                 self.end_headers()
 
@@ -57,7 +57,7 @@ class TestScrapeScript(SimpleTestCase):
         (env_dir / ".env").write_text("\n".join(env_lines) + "\n")
         return subprocess.run(
             ["bash", str(self.project / "scripts" / "scrape.sh")],
-            env={**os.environ, "SCRAPE_URL": f"{self.url}/weather/"},
+            env={**os.environ, "SCRAPE_URL": f"{self.url}/scrape/"},
             capture_output=True,
             text=True,
             check=False,
@@ -112,7 +112,7 @@ class TestScrapeScript(SimpleTestCase):
     def test_no_env_file__exits_with_an_error_without_scraping(self) -> None:
         result = subprocess.run(
             ["bash", str(self.project / "scripts" / "scrape.sh")],
-            env={**os.environ, "SCRAPE_URL": f"{self.url}/weather/"},
+            env={**os.environ, "SCRAPE_URL": f"{self.url}/scrape/"},
             capture_output=True,
             text=True,
             check=False,

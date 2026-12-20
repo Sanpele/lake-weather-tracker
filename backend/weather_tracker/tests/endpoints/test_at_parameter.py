@@ -12,7 +12,7 @@ from weather_tracker.tests.endpoints.helpers import (
 class TestAtParameter(WeatherEndpointTestCase):
     def test_offset__is_honoured_and_the_moment_is_returned(self) -> None:
         response = self.client.get(
-            "/weather-report/", {"at": "2026-06-16T15:00:00-05:00"}
+            "/daily-conditions/", {"at": "2026-06-16T15:00:00-05:00"}
         )
 
         self.assertEqual(response.json()["at"], "2026-06-16T20:00:00Z")
@@ -28,21 +28,21 @@ class TestAtParameter(WeatherEndpointTestCase):
             tomorrow,
         ):
             with self.subTest(at=at):
-                response = self.client.get("/weather-report/", {"at": at})
+                response = self.client.get("/daily-conditions/", {"at": at})
 
                 self.assertEqual(response.status_code, 400)
                 self.assertNotIn("Cache-Control", response.headers)
 
     def test_only_past_conditions__can_be_cached(self) -> None:
-        past = self.client.get("/weather-report/", {"at": "2026-06-16T15:00:00Z"})
-        current = self.client.get("/weather-report/")
+        past = self.client.get("/daily-conditions/", {"at": "2026-06-16T15:00:00Z"})
+        current = self.client.get("/daily-conditions/")
 
         self.assertEqual(past.headers["Cache-Control"], "public, max-age=86400")
         self.assertNotIn("Cache-Control", current.headers)
         self.assertIsNone(current.json()["at"])
 
     def test_earliest_date__is_the_first_feeds_day_in_winnipeg(self) -> None:
-        self.assertIsNone(self.client.get("/weather-report/").json()["earliest_date"])
+        self.assertIsNone(self.client.get("/daily-conditions/").json()["earliest_date"])
 
         # 10:30 PM on June 15 in Winnipeg
         self.scrape_at(
@@ -50,5 +50,5 @@ class TestAtParameter(WeatherEndpointTestCase):
             feed(EASTERN_FORECAST, updated="2026-06-16T03:30:00Z"),
         )
 
-        report = self.client.get("/weather-report/").json()
+        report = self.client.get("/daily-conditions/").json()
         self.assertEqual(report["earliest_date"], "2026-06-15")
