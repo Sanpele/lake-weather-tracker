@@ -7,14 +7,15 @@ Steps with the same phrase share an entry. Steps for part of the region
 which is logged; the forecast text still shows both.
 """
 
-import logging
 from dataclasses import dataclass, field
 from datetime import datetime
+
+import structlog
 
 from weather_tracker.interpretation.steps import WaveStep, WindStep
 from weather_tracker.interpretation.time_phrases import approximate_time
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger(__name__)
 
 
 @dataclass
@@ -46,7 +47,9 @@ def build_timeline(
                 continue
             at = approximate_time(step.when, issued_at) if issued_at else None
             if at is None:
-                logger.warning("Could not place a %s Step in time: %s", kind, step.when)
+                logger.warning(
+                    "Could not place a Step in time", kind=kind, when=step.when
+                )
                 continue
             entry = later.setdefault((at, step.when), TimelineEntry(step.when, at=at))
             setattr(entry, kind, step)
