@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   describeWind,
+  getArrowArea,
   getRegionBounds,
+  hasSameWind,
   hasWindArrows,
   layOutArrows,
   windArrowHeading,
@@ -134,12 +136,44 @@ describe('layOutArrows', () => {
     }
   )
   it('lines up across regions with the same wind', () => {
-    const crossing = (regionId) =>
+    const nearMiddle = (regionId) =>
       layOutArrows(getRegionBounds(regionId), 'northwest', 30)
-        .filter(({ line }) => line.x1 < 590 && line.x2 > 590)
+        .filter(({ line }) => line.x1 >= 500 && line.x1 <= 600)
         .map(({ line }) => `${line.x1},${line.y1}`)
 
-    expect(crossing('western_lake_superior').length).toBeGreaterThan(3)
-    expect(crossing('eastern_lake_superior')).toEqual(crossing('western_lake_superior'))
+    expect(nearMiddle('western_lake_superior').length).toBeGreaterThan(3)
+    expect(nearMiddle('eastern_lake_superior')).toEqual(nearMiddle('western_lake_superior'))
+  })
+  it('keeps rows level across regions at different speeds', () => {
+    const rows = (knots) => new Set(layOutArrows(bounds, 'west', knots).map(({ line }) => line.y1))
+
+    expect([...rows(15)].filter((y) => y > 0 && y < 600)).toEqual([...rows(35)].filter((y) => y > 0 && y < 600))
+  })
+})
+
+describe('getArrowArea', () => {
+  it('overlaps the regions in the middle when they blend', () => {
+    const west = getArrowArea('western_lake_superior', true)
+    const east = getArrowArea('eastern_lake_superior', true)
+
+    expect([east.minX, west.maxX]).toEqual([550, 630])
+    // Each is solid where the other has faded out
+    expect(west.fade).toEqual({ solidX: 550, clearX: 630 })
+    expect(east.fade).toEqual({ solidX: 630, clearX: 550 })
+  })
+
+  it('meets at the line between regions otherwise', () => {
+    expect(getArrowArea('western_lake_superior', false)).toMatchObject({ maxX: 590, fade: null })
+    expect(getArrowArea('eastern_lake_superior', false)).toMatchObject({ minX: 590, fade: null })
+  })
+})
+
+describe('hasSameWind', () => {
+  const wind = (from_direction, speed_knots) => ({ wind: { state: 'reported', from_direction, speed_knots } })
+
+  it('needs the same direction and speed', () => {
+    expect(hasSameWind([wind('west', 20), wind('west', 20)])).toBe(true)
+    expect(hasSameWind([wind('west', 15), wind('west', 20)])).toBe(false)
+    expect(hasSameWind([wind('west', 20), wind('south', 20)])).toBe(false)
   })
 })
