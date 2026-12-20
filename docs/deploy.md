@@ -25,7 +25,7 @@ The hook itself is kept in the repo as `scripts/post-receive` in the backend fol
 To install it, deploy once so the server has the new copy. Then, in a PythonAnywhere Bash console:
 
 ```bash
-cp /var/www/sites/mysite/django_weather_tracker/scripts/post-receive \
+cp /var/www/sites/mysite/backend/scripts/post-receive \
   /home/Hpseven/bare-repos_2/mysite.git/hooks/post-receive
 chmod +x /home/Hpseven/bare-repos_2/mysite.git/hooks/post-receive
 ```
