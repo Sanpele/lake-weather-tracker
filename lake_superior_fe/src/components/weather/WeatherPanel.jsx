@@ -5,6 +5,7 @@ import { describeWarning, regionWarnings } from '../../utils/warnings'
 import { describeWaveSteps } from '../../utils/waves'
 import { describeWind } from '../../utils/windUtils'
 import RegionMore from './RegionMore'
+import WaveLoader from './WaveLoader'
 
 // A warning in effect stands out more than a watch
 const WARNING_STYLES = {
@@ -80,7 +81,7 @@ function HazardList({ hazards }) {
  */
 
 function WeatherPanel({ data, loading, error }) {
-  if (loading) return <div className="weather-panel">Loading weather…</div>
+  if (loading) return <div className="weather-panel"><WaveLoader /></div>
   if (error) return <div className="weather-panel weather-panel--error">{error}</div>
   if (!data || !data.daily_conditions) return null
 
