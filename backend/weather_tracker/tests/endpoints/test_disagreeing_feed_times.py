@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from weather_tracker.models import FeedCheck, WeatherReport
+from weather_tracker.models import Bulletin, FeedCheck
 from weather_tracker.tests.endpoints.helpers import (
     EASTERN_EXTENDED,
     EASTERN_FORECAST,
@@ -19,7 +19,7 @@ GALE = ("GALE WARNING IN EFFECT, Eastern Lake Superior", "")
 
 class TestDisagreeingFeedTimes(WeatherEndpointTestCase):
     def scrape_in_turn(self, *feed_times: str) -> None:
-        WeatherReport.objects.all().delete()
+        Bulletin.objects.all().delete()
         FeedCheck.objects.all().delete()
         for index, updated in enumerate(feed_times):
             self.scrape_at(
@@ -51,12 +51,12 @@ class TestDisagreeingFeedTimes(WeatherEndpointTestCase):
     def test_last_seen_time__never_moves_backwards(self) -> None:
         self.scrape_in_turn(LATER, EARLIER)
 
-        last_seen = set(WeatherReport.objects.values_list("last_seen_at", flat=True))
+        last_seen = set(Bulletin.objects.values_list("last_seen_at", flat=True))
         self.assertEqual(last_seen, {datetime.fromisoformat(LATER)})
 
     def test_bulletins_already_saved_with_an_earlier_last_seen__are_shown(self) -> None:
         self.scrape_in_turn(LATER)
-        WeatherReport.objects.update(last_seen_at=datetime.fromisoformat(EARLIER))
+        Bulletin.objects.update(last_seen_at=datetime.fromisoformat(EARLIER))
         FeedCheck.objects.all().delete()
 
         self.assert_whole_feed(self.eastern_at(MORNING + timedelta(hours=1)))

@@ -1,20 +1,20 @@
-from weather_tracker.models import WeatherReport
+from weather_tracker.models import Bulletin
 from weather_tracker.parsers.generic_parser import GenericParser
 
 
 class MarineXmlHistoricalParser(GenericParser):
-    def parse(self, raw_data: dict) -> list[WeatherReport]:
+    def parse(self, raw_data: dict) -> list[Bulletin]:
 
-        report_list = self.parse_file_and_create_reports(raw_data)
+        bulletins = self.parse_file(raw_data)
 
-        return report_list
+        return bulletins
 
-    def parse_file_and_create_reports(self, raw_data: dict) -> list[WeatherReport]:
+    def parse_file(self, raw_data: dict) -> list[Bulletin]:
         marine_data = raw_data.get("marineData")
 
         # determine type, filter to only lake superior east/west?
         _sub_region = marine_data["area"]["@subRegion"]
 
-        report_list: list[WeatherReport] = []
+        bulletins: list[Bulletin] = []
 
-        return report_list
+        return bulletins

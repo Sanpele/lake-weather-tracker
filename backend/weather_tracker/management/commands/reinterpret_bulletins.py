@@ -1,5 +1,5 @@
 """
-Rebuild each WeatherReport's parsed fields from its stored Bulletin.
+Rebuild each stored Bulletin's Conditions from its title and text.
 
 Reports what would change by default:
   python manage.py reinterpret_bulletins
@@ -16,7 +16,7 @@ from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 
 from weather_tracker.bulletin_interpretation import interpret_bulletin
-from weather_tracker.models import WeatherReport
+from weather_tracker.models import Bulletin
 from weather_tracker.parsers.marine_xml_api_parser import stored_fields
 
 SAMPLES_PER_FIELD = 3
@@ -24,7 +24,7 @@ SAMPLES_PER_FIELD = 3
 # Reports sharing a region, type, warning status and publish time
 ReportKey = tuple[str, str, str | None, datetime]
 Plan = tuple[
-    list[WeatherReport],
+    list[Bulletin],
     Counter[str],
     defaultdict[str, list[str]],
     defaultdict[ReportKey, list[int]],
@@ -46,14 +46,14 @@ class Command(BaseCommand):
         apply_changes = options["apply"]
 
         with transaction.atomic():
-            reports = WeatherReport.objects.order_by("id")
+            bulletins = Bulletin.objects.order_by("id")
             if apply_changes:
-                reports = reports.select_for_update()
-            reports = list(reports)
+                bulletins = bulletins.select_for_update()
+            bulletins = list(bulletins)
 
-            changed, field_counts, samples, rows_by_key = self._plan(reports)
+            changed, field_counts, samples, rows_by_key = self._plan(bulletins)
             conflicts = {k: ids for k, ids in rows_by_key.items() if len(ids) > 1}
-            self._report(reports, changed, field_counts, samples, conflicts)
+            self._report(bulletins, changed, field_counts, samples, conflicts)
 
             if not apply_changes:
                 self.stdout.write("Dry run: nothing was saved.")
@@ -63,54 +63,54 @@ class Command(BaseCommand):
                     "Aborted because of conflicts. Nothing was saved or deleted."
                 )
             if changed:
-                WeatherReport.objects.bulk_update(
+                Bulletin.objects.bulk_update(
                     changed, fields=sorted(field_counts), batch_size=500
                 )
 
         self.stdout.write(self.style.SUCCESS(f"Saved {len(changed)} rows."))
 
     @staticmethod
-    def _plan(reports: list[WeatherReport]) -> Plan:
-        changed: list[WeatherReport] = []
+    def _plan(bulletins: list[Bulletin]) -> Plan:
+        changed: list[Bulletin] = []
         field_counts: Counter[str] = Counter()
         samples: defaultdict[str, list[str]] = defaultdict(list)
         rows_by_key: defaultdict[ReportKey, list[int]] = defaultdict(list)
 
-        for report in reports:
-            fields = stored_fields(interpret_bulletin(report.title, report.summary))
+        for bulletin in bulletins:
+            fields = stored_fields(interpret_bulletin(bulletin.title, bulletin.text))
             differences = {
-                name: (getattr(report, name), value)
+                name: (getattr(bulletin, name), value)
                 for name, value in fields.items()
-                if getattr(report, name) != value
+                if getattr(bulletin, name) != value
             }
             for name, (old, new) in differences.items():
                 field_counts[name] += 1
                 if len(samples[name]) < SAMPLES_PER_FIELD:
-                    samples[name].append(f"id {report.id}: {old!r} -> {new!r}")
-                setattr(report, name, new)
+                    samples[name].append(f"id {bulletin.id}: {old!r} -> {new!r}")
+                setattr(bulletin, name, new)
             if differences:
-                changed.append(report)
+                changed.append(bulletin)
 
             key = (
-                report.region,
-                report.report_type,
-                report.warning_status,
-                report.published_time,
+                bulletin.region,
+                bulletin.report_type,
+                bulletin.warning_status,
+                bulletin.published_time,
             )
-            rows_by_key[key].append(report.id)
+            rows_by_key[key].append(bulletin.id)
 
         return changed, field_counts, samples, rows_by_key
 
     def _report(
         self,
-        reports: list[WeatherReport],
-        changed: list[WeatherReport],
+        bulletins: list[Bulletin],
+        changed: list[Bulletin],
         field_counts: Counter[str],
         samples: dict[str, list[str]],
         conflicts: dict[ReportKey, list[int]],
     ) -> None:
 
-        self.stdout.write(f"Rows scanned: {len(reports)}")
+        self.stdout.write(f"Rows scanned: {len(bulletins)}")
         self.stdout.write(f"Rows to change: {len(changed)}")
         for name, count in sorted(field_counts.items()):
             self.stdout.write(f"  {name}: {count}")

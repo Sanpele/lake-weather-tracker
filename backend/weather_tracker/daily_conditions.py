@@ -42,7 +42,7 @@ from weather_tracker.forecast_steps import (
     read_wind_steps,
 )
 from weather_tracker.hazards import read_hazards
-from weather_tracker.models import WeatherReport
+from weather_tracker.models import Bulletin
 from weather_tracker.timeline import build_timeline
 
 STALE_AFTER = timedelta(hours=2)
@@ -65,27 +65,27 @@ _REGION_NAMES = {
 
 
 def build_daily_conditions(
-    reports: list[WeatherReport], checked_at: datetime | None, now: datetime
+    bulletins: list[Bulletin], checked_at: datetime | None, now: datetime
 ) -> dict:
     return {
         "at": None,
-        "updated_at": max((r.last_seen_at for r in reports), default=None),
+        "updated_at": max((r.last_seen_at for r in bulletins), default=None),
         "checked_at": checked_at,
         "stale": checked_at is None or now - checked_at > STALE_AFTER,
         "daily_conditions": [
-            _region_conditions(region, name, reports)
+            _region_conditions(region, name, bulletins)
             for region, name in _REGION_NAMES.items()
         ],
     }
 
 
 def build_past_conditions(
-    reports: list[WeatherReport],
+    bulletins: list[Bulletin],
     feed_updated_at: datetime | None,
     checked_at: datetime | None,
     at: datetime,
 ) -> dict:
-    conditions = build_daily_conditions(reports, checked_at, at)
+    conditions = build_daily_conditions(bulletins, checked_at, at)
     return {
         **conditions,
         "at": at,
@@ -95,12 +95,12 @@ def build_past_conditions(
     }
 
 
-def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) -> dict:
+def _region_conditions(region: Region, name: str, bulletins: list[Bulletin]) -> dict:
     # A region's own Bulletins win over Whole-lake ones
     by_type = {
         r.report_type: r
         for area in (Region.WHOLE_LAKE, region)
-        for r in reports
+        for r in bulletins
         if r.region == area
     }
     forecast = by_type.get(ReportType.DETAILED)
@@ -120,10 +120,10 @@ def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) 
             "speed_knots": forecast.wind_speed_knots if forecast else None,
             "peak": _rising_peak(forecast),
         },
-        "peak_wave_height_m": waves.max_wave_height_m if waves else None,
+        "peak_wave_height_m": waves.peak_wave_height_m if waves else None,
         "wave_steps": [_wave_step(s) for s in wave_steps if not s.exception],
         "visibility": forecast.visibility_text if forecast else None,
-        "warnings": _active_warnings(region, reports),
+        "warnings": _active_warnings(region, bulletins),
         "hazards": _hazards(forecast_read),
         "forecast_text": _bulletin_text(forecast_read),
         "wave_text": _bulletin_text(waves_read),
@@ -132,8 +132,8 @@ def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) 
     }
 
 
-def _read(report: WeatherReport | None) -> Conditions | None:
-    return interpret_bulletin(report.title, report.summary) if report else None
+def _read(bulletin: Bulletin | None) -> Conditions | None:
+    return interpret_bulletin(bulletin.title, bulletin.text) if bulletin else None
 
 
 def _hazards(forecast: Conditions | None) -> list[dict]:
@@ -198,10 +198,10 @@ def _bulletin_text(conditions: Conditions | None) -> dict | None:
     return {"text": conditions.body, "issued_at": conditions.issued_at}
 
 
-def _active_warnings(region: Region, reports: list[WeatherReport]) -> list[dict]:
+def _active_warnings(region: Region, bulletins: list[Bulletin]) -> list[dict]:
     active = [
         r
-        for r in reports
+        for r in bulletins
         if r.report_type in _WARNING_ORDER
         and r.warning_status in _SHOWN_STATUSES
         and r.region in (region, Region.WHOLE_LAKE)
@@ -216,20 +216,20 @@ def _active_warnings(region: Region, reports: list[WeatherReport]) -> list[dict]
     return [_warning(r) for r in active]
 
 
-def _warning(report: WeatherReport) -> dict:
-    kind = ReportType(report.report_type)
-    level = "watch" if report.warning_status == WarningStatus.WATCH else "warning"
+def _warning(bulletin: Bulletin) -> dict:
+    kind = ReportType(bulletin.report_type)
+    level = "watch" if bulletin.warning_status == WarningStatus.WATCH else "warning"
     hazard = kind.value.removesuffix("_WARNING").replace("_", " ").capitalize()
     return {
         "kind": kind.value,
         "name": f"{hazard} {level}",
-        "status": report.warning_status,
-        "whole_lake": report.region == Region.WHOLE_LAKE,
-        "link": report.link,
+        "status": bulletin.warning_status,
+        "whole_lake": bulletin.region == Region.WHOLE_LAKE,
+        "link": bulletin.link,
     }
 
 
-def _rising_peak(forecast: WeatherReport | None) -> dict | None:
+def _rising_peak(forecast: Bulletin | None) -> dict | None:
     if forecast is None or forecast.peak_wind_speed_knots is None:
         return None
     opening = forecast.wind_speed_knots

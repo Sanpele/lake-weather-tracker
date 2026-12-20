@@ -1,4 +1,4 @@
-from weather_tracker.models import WeatherReport
+from weather_tracker.models import Bulletin
 from weather_tracker.tests.endpoints.helpers import (
     EASTERN_EXTENDED,
     EASTERN_FORECAST,
@@ -23,7 +23,7 @@ class TestSavingFeeds(WeatherEndpointTestCase):
             second,
             {"success": True, "info": "Feed saved", "saved": 0, "already_saved": 6},
         )
-        self.assertEqual(WeatherReport.objects.count(), 6)
+        self.assertEqual(Bulletin.objects.count(), 6)
 
     def test_new_forecast_beside_an_already_saved_bulletin__is_saved(self) -> None:
         self.ingest(feed(EASTERN_FORECAST, EASTERN_EXTENDED))
@@ -58,9 +58,7 @@ class TestSavingFeeds(WeatherEndpointTestCase):
         )
 
         self.assertEqual(result["saved"], 1)
-        self.assertTrue(
-            WeatherReport.objects.filter(report_type="GALE_WARNING").exists()
-        )
+        self.assertTrue(Bulletin.objects.filter(report_type="GALE_WARNING").exists())
 
     def test_same_feed_with_warning_twice__is_only_saved_once(self) -> None:
         xml = feed(
@@ -71,7 +69,7 @@ class TestSavingFeeds(WeatherEndpointTestCase):
         self.ingest(xml)
         self.ingest(xml)
 
-        self.assertEqual(WeatherReport.objects.count(), 2)
+        self.assertEqual(Bulletin.objects.count(), 2)
 
     def test_watch_and_warning_published_together__are_both_saved(self) -> None:
         result = self.ingest(
@@ -82,4 +80,4 @@ class TestSavingFeeds(WeatherEndpointTestCase):
         )
 
         self.assertTrue(result["success"])
-        self.assertEqual(WeatherReport.objects.count(), 2)
+        self.assertEqual(Bulletin.objects.count(), 2)

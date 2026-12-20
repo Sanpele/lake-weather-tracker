@@ -4,7 +4,7 @@ from typing import Any
 import xmltodict
 from django.core.management.base import BaseCommand, CommandParser
 
-from weather_tracker.db_managers.weather_report_manager import WeatherReportManager
+from weather_tracker.db_managers.weather_report_manager import BulletinManager
 from weather_tracker.parsers.marine_xml_historical_parser import (
     MarineXmlHistoricalParser,
 )
@@ -49,20 +49,16 @@ class Command(BaseCommand):
 
         print("TOTAL NUMBER OF FILES: ", count)
 
-        weather_report_list = []
+        bulletins = []
         for file_path in filenames_to_process:
             with open(file_path) as f:
                 weather_xml = f.read()
                 weather_dict = xmltodict.parse(weather_xml)
-                weather_report_day_list = MarineXmlHistoricalParser().parse(
-                    weather_dict
-                )
-                weather_report_list.extend(weather_report_day_list)
+                day_bulletins = MarineXmlHistoricalParser().parse(weather_dict)
+                bulletins.extend(day_bulletins)
 
-        WeatherReportManager().save_list(weather_report_list)
+        BulletinManager().save_list(bulletins)
 
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Successfully saved {len(weather_report_list)} weather reports"
-            )
+            self.style.SUCCESS(f"Successfully saved {len(bulletins)} Bulletins")
         )

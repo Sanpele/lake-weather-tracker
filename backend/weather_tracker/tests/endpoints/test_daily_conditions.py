@@ -2,7 +2,7 @@ from unittest.mock import patch
 
 from django.db import OperationalError
 
-from weather_tracker.models import WeatherReport
+from weather_tracker.models import Bulletin
 from weather_tracker.tests.endpoints.helpers import WeatherEndpointTestCase, feed
 from weather_tracker.tests.testing_mocks import valid_weather_api_response
 
@@ -44,7 +44,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
         self.assertEqual(western["region"]["id"], "western_lake_superior")
         self.assertEqual(western["wind"]["from_direction"], "northwest")
 
-    def test_region_with_no_reports__is_present_and_unknown(self) -> None:
+    def test_region_with_no_bulletins__is_present_and_unknown(self) -> None:
         self.ingest(
             feed(
                 ("Forecast for Today - Eastern Lake Superior", "Wind west 10 knots."),
@@ -73,7 +73,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
             },
         )
 
-    def test_no_stored_reports__gives_both_regions_and_no_update_time(self) -> None:
+    def test_no_stored_bulletins__gives_both_regions_and_no_update_time(self) -> None:
         response = self.client.get("/weather-report/").json()
 
         self.assertIsNone(response["updated_at"])
@@ -150,9 +150,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
         self.assertEqual(western["peak_wave_height_m"], 2.0)
 
     def test_failed_database_read__is_a_503(self) -> None:
-        with patch.object(
-            WeatherReport.objects, "aggregate", side_effect=OperationalError
-        ):
+        with patch.object(Bulletin.objects, "aggregate", side_effect=OperationalError):
             response = self.client.get("/weather-report/")
 
         self.assertEqual(response.status_code, 503)
