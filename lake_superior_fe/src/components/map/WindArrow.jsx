@@ -1,4 +1,5 @@
 import {
+  getArrowArea,
   getArrowColor,
   getRegionBounds,
   layOutArrows,
@@ -9,27 +10,44 @@ import './WindArrow.css'
 /**
  * Renders a grid of wind arrows filling a specific region, drifting the way the
  * wind blows and faster in stronger wind.
- * Arrows are clipped to their region here, and to the lake by the parent's <clipPath>.
+ * Arrows are kept to their region here, fading into the next one when blend is set,
+ * and clipped to the lake by the parent's <clipPath>.
  */
-function WindArrow({ regionId, fromDirection, windSpeed }) {
+function WindArrow({ regionId, fromDirection, windSpeed, blend }) {
   const bounds = getRegionBounds(regionId)
   if (!bounds) return null
 
   const color = getArrowColor(windSpeed)
   const drift = windDrift(fromDirection, windSpeed)
-  const clipId = `wind-clip-${regionId}`
+  const area = getArrowArea(regionId, blend)
+  const maskId = `wind-mask-${regionId}`
+  const fadeId = `wind-fade-${regionId}`
 
   return (
     <g>
-      <clipPath id={clipId}>
+      {area.fade && (
+        <linearGradient
+          id={fadeId}
+          gradientUnits="userSpaceOnUse"
+          x1={area.fade.solidX}
+          x2={area.fade.clearX}
+          y1="0"
+          y2="0"
+        >
+          <stop offset="0" stopColor="white" />
+          <stop offset="1" stopColor="black" />
+        </linearGradient>
+      )}
+      <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="649">
         <rect
-          x={bounds.minX}
-          y={bounds.minY}
-          width={bounds.maxX - bounds.minX}
-          height={bounds.maxY - bounds.minY}
+          x={area.minX}
+          y={area.minY}
+          width={area.maxX - area.minX}
+          height={area.maxY - area.minY}
+          fill={area.fade ? `url(#${fadeId})` : 'white'}
         />
-      </clipPath>
-      <g clipPath={`url(#${clipId})`}>
+      </mask>
+      <g mask={`url(#${maskId})`}>
         <g
           className={drift.seconds ? 'wind-drift' : undefined}
           style={{
@@ -38,7 +56,7 @@ function WindArrow({ regionId, fromDirection, windSpeed }) {
             '--drift-seconds': `${drift.seconds}s`
           }}
         >
-          {layOutArrows(bounds, fromDirection, windSpeed).map(({ line, arrowhead }) => (
+          {layOutArrows(area, fromDirection, windSpeed).map(({ line, arrowhead }) => (
             <g key={`${line.x1},${line.y1}`}>
               <line {...line} stroke={color} strokeWidth="4" strokeLinecap="round" />
               <polygon points={arrowhead} fill={color} />

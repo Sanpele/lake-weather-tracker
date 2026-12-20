@@ -139,21 +139,47 @@ export function getRegionBounds(regionId) {
   return REGION_BOUNDS[regionId]
 }
 
-/**
- * Calculate grid spacing for arrows
- * @param {number|string} windSpeed - Wind speed in knots
- * @returns {number} Grid spacing in SVG viewBox units
- */
-export function getGridSpacing(windSpeed) {
-  const speed = parseFloat(windSpeed) || 0
-  if (speed >= 30) return 90   // Gale force - dense grid
-  if (speed >= 20) return 100  // Strong winds
-  if (speed >= 10) return 110  // Moderate winds
-  return 100                    // Light winds
-}
-
 // How far arrows drift each second, in SVG viewBox units, for each knot of wind
 const DRIFT_PER_KNOT = 2
+// The same at every wind speed, so arrow rows line up across regions
+const GRID_SPACING = 100
+// How far past the line between regions arrows reach when they fade into each other
+const BLEND_REACH = 40
+
+/**
+ * Whether two regions' arrows look the same, so they can run together unblended
+ * @param {object[]} dailyConditions - Daily conditions for every region
+ * @returns {boolean}
+ */
+export function hasSameWind(dailyConditions) {
+  const [first, ...others] = dailyConditions.map(({ wind }) => wind)
+  return others.every(
+    (wind) =>
+      wind.state === first.state &&
+      wind.from_direction === first.from_direction &&
+      wind.speed_knots === first.speed_knots
+  )
+}
+
+/**
+ * The area a region's arrows cover, and where they fade out across the line
+ * between regions
+ * @param {string} regionId - Region id from the daily conditions
+ * @param {boolean} blend - Whether to reach past the line and fade
+ * @returns {{minX: number, maxX: number, minY: number, maxY: number, fade: ?{solidX: number, clearX: number}}}
+ */
+export function getArrowArea(regionId, blend) {
+  const bounds = REGION_BOUNDS[regionId]
+  if (!blend) return { ...bounds, fade: null }
+
+  const split = REGION_BOUNDS.western_lake_superior.maxX
+  const isWestern = bounds.maxX === split
+  const west = split - BLEND_REACH
+  const east = split + BLEND_REACH
+  return isWestern
+    ? { ...bounds, maxX: east, fade: { solidX: west, clearX: east } }
+    : { ...bounds, minX: west, fade: { solidX: east, clearX: west } }
+}
 
 /**
  * How the arrow grid moves: one grid step the way the wind blows, so it can loop.
@@ -164,18 +190,17 @@ const DRIFT_PER_KNOT = 2
  */
 export function windDrift(fromDirection, windSpeed) {
   const radians = (windArrowHeading(fromDirection) * Math.PI) / 180
-  const spacing = getGridSpacing(windSpeed)
   // Headings are multiples of 45°, so each axis moves a whole grid step or not at all
-  const x = Math.round(Math.sin(radians)) * spacing
-  const y = Math.round(-Math.cos(radians)) * spacing
+  const x = Math.round(Math.sin(radians)) * GRID_SPACING
+  const y = Math.round(-Math.cos(radians)) * GRID_SPACING
   const speed = parseFloat(windSpeed) || 0
   const seconds = speed > 0 ? Math.hypot(x, y) / (speed * DRIFT_PER_KNOT) : 0
   return { x, y, seconds: Number(seconds.toFixed(2)) }
 }
 
 /**
- * Lay out a region's arrow grid, with the arrows that drift into it from outside
- * @param {{minX: number, maxX: number, minY: number, maxY: number}} bounds - Region bounds
+ * Lay out an arrow grid, with the arrows that drift into it from outside
+ * @param {{minX: number, maxX: number, minY: number, maxY: number}} bounds - Area to cover
  * @param {string} fromDirection - Direction the wind blows from
  * @param {number|string} windSpeed - Wind speed in knots
  * @returns {{line: {x1: number, y1: number, x2: number, y2: number}, arrowhead: string}[]}
@@ -183,14 +208,14 @@ export function windDrift(fromDirection, windSpeed) {
 export function layOutArrows(bounds, fromDirection, windSpeed) {
   const radians = (windArrowHeading(fromDirection) * Math.PI) / 180
   const size = getArrowSize(windSpeed)
-  const spacing = getGridSpacing(windSpeed)
+  const spacing = GRID_SPACING
   const drift = windDrift(fromDirection, windSpeed)
 
   const headSize = size * 0.3
   const headAngle = 30 * (Math.PI / 180)
   const margin = (Math.ceil(size / spacing) + 1) * spacing
 
-  // Every region's grid starts from the same origin, so equal winds line up across regions
+  // Every region's grid starts from the same origin, so rows line up across regions
   const firstStep = (min) => Math.floor((min - margin) / spacing) * spacing
 
   const arrows = []

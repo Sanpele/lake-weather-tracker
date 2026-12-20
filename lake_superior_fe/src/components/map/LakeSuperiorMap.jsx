@@ -1,6 +1,6 @@
 import MissingArrowsLabel from './MissingArrowsLabel'
 import WindArrow from './WindArrow'
-import { hasWindArrows } from '../../utils/windUtils'
+import { hasSameWind, hasWindArrows } from '../../utils/windUtils'
 
 // Lake path data extracted from lake-superior-map.svg (the #96D5E1 fill path)
 const LAKE_PATH = `M588.307373,63.613739
@@ -613,6 +613,7 @@ function LakeSuperiorMap({ dailyConditions }) {
                   regionId={conditions.region.id}
                   fromDirection={conditions.wind.from_direction}
                   windSpeed={conditions.wind.speed_knots}
+                  blend={!hasSameWind(dailyConditions)}
                 />
               ))}
             </g>
