@@ -27,4 +27,4 @@ src/
 └── index.css
 ```
 
-Set `VITE_API_URL` in `.env` for the backend base URL (default: `http://localhost:3000`).
+Set `VITE_API_URL` in `.env` for the backend base URL (default: `http://localhost:8000`).

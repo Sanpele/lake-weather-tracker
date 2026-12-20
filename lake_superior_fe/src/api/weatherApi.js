@@ -1,4 +1,4 @@
-import { API_BASE_URL } from '../constants/config'
+import { apiUrl } from '../constants/config'
 
 /**
  * Fetch Daily conditions from the backend.
@@ -7,7 +7,7 @@ import { API_BASE_URL } from '../constants/config'
  */
 export async function getWeather(at = null) {
   const query = at ? `?${new URLSearchParams({ at })}` : ''
-  const res = await fetch(`${API_BASE_URL}weather-report/${query}`)
+  const res = await fetch(apiUrl(`weather-report/${query}`))
   if (!res.ok) throw new Error('Failed to fetch weather')
   const data = await res.json()
   // An older backend ignores at and sends current conditions, which must not pass as past ones
