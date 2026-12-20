@@ -20,24 +20,26 @@ class Category(models.TextChoices):
     AIR_QUALITY = "air_quality"
 
 
-class WeatherReport(models.Model):
+class Bulletin(models.Model):
+    """One Bulletin from the marine feed, with the Conditions read from it."""
+
     region = models.CharField(max_length=30, choices=_choices(Region))
     report_type = models.CharField(max_length=40, choices=_choices(ReportType))
     title = models.CharField(max_length=255)
     date = models.DateField()
     published_time = models.DateTimeField()
     # Update times of the first and newest feeds this Bulletin appeared in
-    updated_time = models.DateTimeField(db_index=True)
+    first_seen_at = models.DateTimeField(db_index=True, db_column="updated_time")
     last_seen_at = models.DateTimeField(db_index=True)
     category = models.CharField(max_length=20, choices=Category.choices)
-    summary = models.TextField()
+    text = models.TextField(db_column="summary")
 
     # Blank for anything that is not a Marine warning, so it stays in the unique key
     warning_status = models.CharField(
         max_length=10, choices=_choices(WarningStatus), blank=True, default=""
     )
 
-    # Parsed "critical" fields from summary (nullable because they depend on report_type)
+    # The Conditions read from the text (nullable because they depend on report_type)
     wind_state = models.CharField(
         max_length=10, choices=_choices(WindState), default=WindState.UNKNOWN.value
     )
@@ -47,7 +49,9 @@ class WeatherReport(models.Model):
     peak_wind_speed_knots = models.FloatField(null=True, blank=True)
     peak_wind_direction = models.CharField(max_length=32, null=True, blank=True)
     peak_wind_when = models.CharField(max_length=100, blank=True, default="")
-    max_wave_height_m = models.FloatField(null=True, blank=True)
+    peak_wave_height_m = models.FloatField(
+        null=True, blank=True, db_column="max_wave_height_m"
+    )
 
     visibility_text = models.CharField(max_length=255, null=True, blank=True)
 
@@ -55,6 +59,8 @@ class WeatherReport(models.Model):
     weather_canada_id = models.CharField(max_length=255)
 
     class Meta:
+        # Named before the model was renamed from WeatherReport
+        db_table = "weather_tracker_weatherreport"
         constraints = [
             models.UniqueConstraint(
                 fields=["region", "report_type", "warning_status", "published_time"],

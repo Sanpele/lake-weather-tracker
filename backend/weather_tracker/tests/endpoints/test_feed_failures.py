@@ -3,7 +3,7 @@ from unittest.mock import Mock, patch
 import requests
 from django.http import HttpResponse
 
-from weather_tracker.models import WeatherReport
+from weather_tracker.models import Bulletin
 from weather_tracker.tests.endpoints.helpers import (
     EASTERN_FORECAST,
     GET_REQUEST,
@@ -24,7 +24,7 @@ class TestFeedFailures(WeatherEndpointTestCase):
             response.json(),
             {"success": False, "info": "Could not read the marine feed"},
         )
-        self.assertEqual(WeatherReport.objects.count(), 1)
+        self.assertEqual(Bulletin.objects.count(), 1)
         _, eastern = self.daily_conditions()
         self.assertEqual(eastern["wind"]["from_direction"], "south")
 

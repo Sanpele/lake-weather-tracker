@@ -1,9 +1,9 @@
 from rest_framework import serializers
 
-from weather_tracker.models import WeatherReport
+from weather_tracker.models import Bulletin
 
 
-class WeatherReportSerializer(serializers.ModelSerializer):
+class BulletinSerializer(serializers.ModelSerializer):
     class Meta:
-        model = WeatherReport
+        model = Bulletin
         fields = "__all__"

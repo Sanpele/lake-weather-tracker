@@ -14,13 +14,13 @@ from weather_tracker.daily_conditions import (
     build_daily_conditions,
     build_past_conditions,
 )
-from weather_tracker.db_managers.weather_report_manager import WeatherReportManager
+from weather_tracker.db_managers.weather_report_manager import BulletinManager
 from weather_tracker.exceptions import ScraperError
 from weather_tracker.parsers.marine_xml_api_parser import MarineXmlAPIParser
 from weather_tracker.permissions import HasScrapeToken
 from weather_tracker.scraping_logic.weather_web_scraper import GovWeatherRequest
 from weather_tracker.serializers.weather_report_serializer import (
-    WeatherReportSerializer,
+    BulletinSerializer,
 )
 
 logger = structlog.get_logger(__name__)
@@ -37,17 +37,17 @@ class WeatherForecastView(APIView):
 
     def get(self, request: Request) -> Response:
         weather_dict = GovWeatherRequest().get()
-        weather_report_list = MarineXmlAPIParser().parse(weather_dict)
-        serializer = WeatherReportSerializer(weather_report_list, many=True)
+        bulletins = MarineXmlAPIParser().parse(weather_dict)
+        serializer = BulletinSerializer(bulletins, many=True)
         return Response(serializer.data)
 
     def post(self, request: Request) -> Response:
         try:
             weather_dict = GovWeatherRequest().get()
-            weather_report_list = MarineXmlAPIParser().parse(weather_dict)
+            bulletins = MarineXmlAPIParser().parse(weather_dict)
         except ScraperError:
-            weather_report_list = []
-        if not weather_report_list:
+            bulletins = []
+        if not bulletins:
             logger.error("Could not read the marine feed")
             return Response(
                 {"success": False, "info": "Could not read the marine feed"},
@@ -55,9 +55,9 @@ class WeatherForecastView(APIView):
             )
 
         try:
-            manager = WeatherReportManager()
-            saved, already_saved = manager.save_list(weather_report_list)
-            manager.record_feed_check(weather_report_list[0].updated_time)
+            manager = BulletinManager()
+            saved, already_saved = manager.save_list(bulletins)
+            manager.record_feed_check(bulletins[0].first_seen_at)
         except DatabaseError:
             logger.exception("Could not save the marine feed")
             return Response(
@@ -74,7 +74,7 @@ class WeatherForecastView(APIView):
         )
 
 
-class DailyWeatherReportView(APIView):
+class DailyConditionsView(APIView):
     """The current Daily conditions, or with ?at=<ISO datetime>, Past conditions."""
 
     http_method_names = ["get"]
@@ -92,14 +92,14 @@ class DailyWeatherReportView(APIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-        logger.info("Daily Weather Report", at=at and at.isoformat())
+        logger.info("Daily conditions", at=at and at.isoformat())
 
         try:
-            manager = WeatherReportManager()
+            manager = BulletinManager()
             conditions = self._past(manager, at) if at else self._current(manager, now)
             first_feed = manager.first_feed()
         except DatabaseError:
-            logger.exception("Could not read daily weather reports")
+            logger.exception("Could not read Daily conditions")
             return Response(
                 {"success": False, "info": "Weather data is unavailable"},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -117,17 +117,17 @@ class DailyWeatherReportView(APIView):
             patch_cache_control(response, public=True, max_age=PAST_MAX_AGE_SECONDS)
         return response
 
-    def _current(self, manager: WeatherReportManager, now: datetime) -> dict:
+    def _current(self, manager: BulletinManager, now: datetime) -> dict:
         return build_daily_conditions(
-            manager.get_latest_weather_reports(), manager.last_feed_check(), now
+            manager.current_bulletins(), manager.last_feed_check(), now
         )
 
-    def _past(self, manager: WeatherReportManager, at: datetime) -> dict:
+    def _past(self, manager: BulletinManager, at: datetime) -> dict:
         feed_updated_at, checked_at = manager.feed_read_by(at)
-        reports = (
-            manager.get_reports_in_feed(feed_updated_at) if feed_updated_at else []
+        bulletins = (
+            manager.bulletins_in_feed(feed_updated_at) if feed_updated_at else []
         )
-        return build_past_conditions(reports, feed_updated_at, checked_at, at)
+        return build_past_conditions(bulletins, feed_updated_at, checked_at, at)
 
 
 def _parse_moment(text: str) -> datetime | None:

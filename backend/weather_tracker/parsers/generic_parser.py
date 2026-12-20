@@ -7,4 +7,4 @@ class GenericParser(ABC):
 
     @abstractmethod
     def parse(self, raw_data: dict) -> list:
-        """Turn raw feed data into unsaved WeatherReports."""
+        """Turn raw feed data into unsaved Bulletins."""

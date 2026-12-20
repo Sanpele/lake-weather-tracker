@@ -2,7 +2,7 @@ from unittest.mock import patch
 
 from django.test import override_settings
 
-from weather_tracker.models import WeatherReport
+from weather_tracker.models import Bulletin
 from weather_tracker.tests.endpoints.helpers import (
     EASTERN_EXTENDED,
     EASTERN_FORECAST,
@@ -23,7 +23,7 @@ class TestScrapeToken(WeatherEndpointTestCase):
 
                 self.assertEqual(response.status_code, 403)
                 fetch.assert_not_called()
-                self.assertEqual(WeatherReport.objects.count(), 0)
+                self.assertEqual(Bulletin.objects.count(), 0)
 
     def test_no_token__is_rejected(self) -> None:
         self.assert_rejected_without_fetching()
@@ -59,7 +59,7 @@ class TestScrapeToken(WeatherEndpointTestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.json()), 2)
-        self.assertEqual(WeatherReport.objects.count(), 0)
+        self.assertEqual(Bulletin.objects.count(), 0)
 
-    def test_daily_report__stays_public(self) -> None:
+    def test_daily_conditions__stay_public(self) -> None:
         self.assertEqual(self.client.get("/weather-report/").status_code, 200)
