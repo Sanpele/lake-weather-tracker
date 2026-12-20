@@ -1,6 +1,6 @@
-# Lake Superior Weather (React + Vite)
+# Lake Weather Tracker frontend (React + Vite)
 
-Weather visualization over a Lake Superior map — wind, waves, visibility from the backend API.
+Weather visualization over a map of the lake, currently Lake Superior — wind, waves, visibility from the backend API.
 
 ## Project structure
 

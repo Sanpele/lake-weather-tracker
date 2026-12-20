@@ -1,8 +1,8 @@
-# lake superior weather tracker
+# Lake Weather Tracker
 
-![Tests](https://github.com/Sanpele/lake_superior_weather_tracker/actions/workflows/tests.yml/badge.svg)
+![Tests](https://github.com/Sanpele/lake-weather-tracker/actions/workflows/tests.yml/badge.svg)
 
-weather tracking app to visualize todays weather on lake superior
+weather tracking app to visualize today's marine weather on the Great Lakes, starting with Lake Superior (the only lake it covers for now)
 
 django backend
 react frontend 
@@ -11,5 +11,5 @@ eventually supposed to be a portfolio project... Currently a little rough around
 
 making public to make hosting / github actions easy
 
-App: https://lake-superior-weather-tracker.vercel.app/
+App: https://lake-weather-tracker.vercel.app/
 

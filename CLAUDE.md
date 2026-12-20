@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues are tracked in GitHub Issues for Sanpele/lake_superior_weather_tracker, using the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues are tracked in GitHub Issues for Sanpele/lake-weather-tracker, using the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

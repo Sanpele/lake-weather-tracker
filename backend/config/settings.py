@@ -186,6 +186,8 @@ structlog.configure(
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "https://lake-weather-tracker.vercel.app",
+    # The old address, while links to it are still around
     "https://lake-superior-weather-tracker.vercel.app",
 ]
 
