@@ -151,3 +151,69 @@ export function getGridSpacing(windSpeed) {
   if (speed >= 10) return 110  // Moderate winds
   return 100                    // Light winds
 }
+
+// How far arrows drift each second, in SVG viewBox units, for each knot of wind
+const DRIFT_PER_KNOT = 2
+
+/**
+ * How the arrow grid moves: one grid step the way the wind blows, so it can loop.
+ * @param {string} fromDirection - Direction the wind blows from
+ * @param {number|string} windSpeed - Wind speed in knots
+ * @returns {{x: number, y: number, seconds: number}} The step in SVG viewBox units
+ *   and how long it takes, or 0 seconds when there's no speed to show
+ */
+export function windDrift(fromDirection, windSpeed) {
+  const radians = (windArrowHeading(fromDirection) * Math.PI) / 180
+  const spacing = getGridSpacing(windSpeed)
+  // Headings are multiples of 45°, so each axis moves a whole grid step or not at all
+  const x = Math.round(Math.sin(radians)) * spacing
+  const y = Math.round(-Math.cos(radians)) * spacing
+  const speed = parseFloat(windSpeed) || 0
+  const seconds = speed > 0 ? Math.hypot(x, y) / (speed * DRIFT_PER_KNOT) : 0
+  return { x, y, seconds: Number(seconds.toFixed(2)) }
+}
+
+/**
+ * Lay out a region's arrow grid, with the arrows that drift into it from outside
+ * @param {{minX: number, maxX: number, minY: number, maxY: number}} bounds - Region bounds
+ * @param {string} fromDirection - Direction the wind blows from
+ * @param {number|string} windSpeed - Wind speed in knots
+ * @returns {{line: {x1: number, y1: number, x2: number, y2: number}, arrowhead: string}[]}
+ */
+export function layOutArrows(bounds, fromDirection, windSpeed) {
+  const radians = (windArrowHeading(fromDirection) * Math.PI) / 180
+  const size = getArrowSize(windSpeed)
+  const spacing = getGridSpacing(windSpeed)
+  const drift = windDrift(fromDirection, windSpeed)
+
+  const headSize = size * 0.3
+  const headAngle = 30 * (Math.PI / 180)
+  const margin = (Math.ceil(size / spacing) + 1) * spacing
+
+  // Every region's grid starts from the same origin, so equal winds line up across regions
+  const firstStep = (min) => Math.floor((min - margin) / spacing) * spacing
+
+  const arrows = []
+  for (let y = firstStep(bounds.minY); y <= bounds.maxY + margin; y += spacing) {
+    for (let x = firstStep(bounds.minX); x <= bounds.maxX + margin; x += spacing) {
+      const endX = x + size * Math.sin(radians)
+      const endY = y - size * Math.cos(radians)
+
+      // Skip arrows that stay outside the region for the whole loop
+      const passesThrough =
+        Math.max(x, endX + drift.x) + headSize >= bounds.minX &&
+        Math.min(x, endX + drift.x) - headSize <= bounds.maxX &&
+        Math.max(y, endY + drift.y) + headSize >= bounds.minY &&
+        Math.min(y, endY + drift.y) - headSize <= bounds.maxY
+      if (!passesThrough) continue
+
+      const corner = (angle) =>
+        `${endX - headSize * Math.sin(angle)},${endY + headSize * Math.cos(angle)}`
+      arrows.push({
+        line: { x1: x, y1: y, x2: endX, y2: endY },
+        arrowhead: `${endX},${endY} ${corner(radians - headAngle)} ${corner(radians + headAngle)}`
+      })
+    }
+  }
+  return arrows
+}

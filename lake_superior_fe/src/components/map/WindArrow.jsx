@@ -1,76 +1,51 @@
 import {
-  getArrowSize,
   getArrowColor,
   getRegionBounds,
-  getGridSpacing,
-  windArrowHeading
+  layOutArrows,
+  windDrift
 } from '../../utils/windUtils'
+import './WindArrow.css'
 
 /**
- * Renders a grid of wind arrows filling a specific region.
- * Arrows point where the wind is going and are clipped to the lake shape by the parent's <clipPath>.
+ * Renders a grid of wind arrows filling a specific region, drifting the way the
+ * wind blows and faster in stronger wind.
+ * Arrows are clipped to their region here, and to the lake by the parent's <clipPath>.
  */
 function WindArrow({ regionId, fromDirection, windSpeed }) {
   const bounds = getRegionBounds(regionId)
   if (!bounds) return null
 
-  const degrees = windArrowHeading(fromDirection)
-  const arrowSize = getArrowSize(windSpeed)
   const color = getArrowColor(windSpeed)
-  const gridSpacing = getGridSpacing(windSpeed)
-  const radians = (degrees * Math.PI) / 180
-
-  const arrows = []
-  let arrowKey = 0
-
-  // Generate grid starting at each region's own boundary
-  for (let y = bounds.minY; y <= bounds.maxY; y += gridSpacing) {
-    for (let x = bounds.minX; x < bounds.maxX; x += gridSpacing) {
-
-      const startX = x
-      const startY = y
-
-      // Arrow endpoint — simple trig, no aspect ratio correction needed
-      const endX = startX + arrowSize * Math.sin(radians)
-      const endY = startY - arrowSize * Math.cos(radians)
-
-      // Arrowhead
-      const arrowheadSize = arrowSize * 0.3
-      const arrowheadAngle = 30 * (Math.PI / 180)
-
-      const leftX = endX - arrowheadSize * Math.sin(radians - arrowheadAngle)
-      const leftY = endY + arrowheadSize * Math.cos(radians - arrowheadAngle)
-
-      const rightX = endX - arrowheadSize * Math.sin(radians + arrowheadAngle)
-      const rightY = endY + arrowheadSize * Math.cos(radians + arrowheadAngle)
-
-      arrows.push({
-        key: arrowKey++,
-        line: { x1: startX, y1: startY, x2: endX, y2: endY },
-        arrowhead: `${endX},${endY} ${leftX},${leftY} ${rightX},${rightY}`
-      })
-    }
-  }
+  const drift = windDrift(fromDirection, windSpeed)
+  const clipId = `wind-clip-${regionId}`
 
   return (
     <g>
-      {arrows.map((arrow) => (
-        <g key={arrow.key}>
-          <line
-            x1={arrow.line.x1}
-            y1={arrow.line.y1}
-            x2={arrow.line.x2}
-            y2={arrow.line.y2}
-            stroke={color}
-            strokeWidth="4"
-            strokeLinecap="round"
-          />
-          <polygon
-            points={arrow.arrowhead}
-            fill={color}
-          />
+      <clipPath id={clipId}>
+        <rect
+          x={bounds.minX}
+          y={bounds.minY}
+          width={bounds.maxX - bounds.minX}
+          height={bounds.maxY - bounds.minY}
+        />
+      </clipPath>
+      <g clipPath={`url(#${clipId})`}>
+        <g
+          className={drift.seconds ? 'wind-drift' : undefined}
+          style={{
+            '--drift-x': `${drift.x}px`,
+            '--drift-y': `${drift.y}px`,
+            '--drift-seconds': `${drift.seconds}s`
+          }}
+        >
+          {layOutArrows(bounds, fromDirection, windSpeed).map(({ line, arrowhead }) => (
+            <g key={`${line.x1},${line.y1}`}>
+              <line {...line} stroke={color} strokeWidth="4" strokeLinecap="round" />
+              <polygon points={arrowhead} fill={color} />
+            </g>
+          ))}
         </g>
-      ))}
+      </g>
 
       {/* Wind speed label at center of region */}
       <text
