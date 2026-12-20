@@ -1,0 +1,43 @@
+.wave-loader {
+  padding: 1rem 0;
+  /* Most days load in a moment, so wait before showing anything */
+  animation: wave-loader-appear 0.2s ease-out 0.25s backwards;
+}
+
+.wave-loader svg {
+  display: block;
+  width: 160px;
+  height: 48px;
+  margin: 0 auto 0.4rem;
+  border-radius: 8px;
+}
+
+.wave-loader__back,
+.wave-loader__front {
+  animation: wave-loader-roll 2.4s linear infinite;
+}
+
+.wave-loader__back {
+  animation-duration: 3.8s;
+}
+
+@keyframes wave-loader-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* One wavelength, so the loop has no visible jump */
+@keyframes wave-loader-roll {
+  to {
+    transform: translateX(-80px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-loader,
+  .wave-loader__back,
+  .wave-loader__front {
+    animation: none;
+  }
+}
