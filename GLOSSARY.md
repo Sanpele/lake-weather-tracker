@@ -1,6 +1,6 @@
-# Lake Superior Weather Tracker
+# Lake Weather Tracker
 
-Tracks Environment Canada's marine forecasts for Lake Superior and shows each region's conditions on a map.
+Tracks Environment Canada's marine forecasts and shows each region's conditions on a map. It covers only Lake Superior for now.
 
 ## Language
 
