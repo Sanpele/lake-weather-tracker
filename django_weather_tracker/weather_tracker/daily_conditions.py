@@ -1,7 +1,8 @@
 """What each region's daily conditions mean when they leave the backend.
 
 Every region is always present, western first. A value the Bulletins did not
-give us is Unknown or null. Wind is named by the direction it blows from.
+give us is Unknown or null. A region without its own forecast, wave or extended
+Bulletin uses the Whole-lake one of that type. Wind is named by the direction it blows from.
 wind.peak is the Peak wind, given only when it's stronger than the Opening wind.
 warnings are the region's Marine warnings that are in effect or a watch,
 including Whole-lake ones, most urgent first. Ended warnings are left out.
@@ -95,7 +96,13 @@ def build_past_conditions(
 
 
 def _region_conditions(region: Region, name: str, reports: list[WeatherReport]) -> dict:
-    by_type = {r.report_type: r for r in reports if r.region == region}
+    # A region's own Bulletins win over Whole-lake ones
+    by_type = {
+        r.report_type: r
+        for area in (Region.WHOLE_LAKE, region)
+        for r in reports
+        if r.region == area
+    }
     forecast = by_type.get(ReportType.DETAILED)
     waves = by_type.get(ReportType.WAVES)
     # Each Bulletin is read once; display-only lists come from it (ADR 0001)

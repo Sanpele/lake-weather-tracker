@@ -74,7 +74,7 @@ Whether a Marine warning is a watch, in effect, or ended.
 _Avoid_: Warning state
 
 **Whole-lake**:
-The area covering all of Lake Superior, as distinct from the eastern and western regions.
+The area covering all of Lake Superior, as distinct from the eastern and western regions. A Whole-lake Bulletin applies to both regions, unless a region has its own of that type.
 _Avoid_: Undefined region, both regions
 
 **Unknown**:
