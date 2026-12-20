@@ -13,9 +13,10 @@ const WARNING_STYLES = {
 }
 
 /**
- * A region's active Marine warnings, each linking to Environment Canada.
+ * A region's Marine warnings. The link opens Environment Canada's current
+ * warnings, so it's left out on past days.
  */
-function WarningList({ warnings }) {
+function WarningList({ warnings, showLinks }) {
   if (warnings.length === 0) return null
 
   return (
@@ -32,7 +33,7 @@ function WarningList({ warnings }) {
           }}
         >
           {describeWarning(warning)}
-          {warning.link && (
+          {showLinks && warning.link && (
             <>
               {' · '}
               <a href={warning.link} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>
@@ -126,7 +127,7 @@ function WeatherPanel({ data, loading, error }) {
             <h4 style={{ margin: '0 0 0.3rem 0', fontSize: '0.95rem' }}>
               {conditions.region.name}
             </h4>
-            <WarningList warnings={regionWarnings(conditions)} />
+            <WarningList warnings={regionWarnings(conditions)} showLinks={!data.at} />
 
             <p style={{ margin: '0.15rem 0' }}><strong>Wind:</strong> {describeWind(conditions.wind)}</p>
             <p style={{ margin: '0.15rem 0' }}><strong>Wave Height:</strong> {conditions.peak_wave_height_m != null ? `${conditions.peak_wave_height_m} m` : 'N/A'}</p>
