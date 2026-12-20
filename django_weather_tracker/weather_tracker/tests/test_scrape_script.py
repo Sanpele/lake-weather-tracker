@@ -42,15 +42,19 @@ class TestScrapeScript(SimpleTestCase):
         Thread(target=server.serve_forever, daemon=True).start()
         self.url = f"http://127.0.0.1:{server.server_port}"
 
-        # A copy of the script, so it reads a test .env rather than the real one
-        project = tempfile.TemporaryDirectory()
-        self.addCleanup(project.cleanup)
-        self.project = Path(project.name)
-        (self.project / "scripts").mkdir()
+        # A copy of the script in a repo of its own, so it reads a test .env
+        root = tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.root = Path(root.name)
+        self.project = self.root / "app"
+        (self.project / "scripts").mkdir(parents=True)
         shutil.copy(SCRIPT, self.project / "scripts")
 
-    def run_script(self, *env_lines: str) -> subprocess.CompletedProcess[str]:
-        (self.project / ".env").write_text("\n".join(env_lines) + "\n")
+    def run_script(
+        self, *env_lines: str, env_dir: Path | None = None
+    ) -> subprocess.CompletedProcess[str]:
+        env_dir = env_dir or self.root
+        (env_dir / ".env").write_text("\n".join(env_lines) + "\n")
         return subprocess.run(
             ["bash", str(self.project / "scripts" / "scrape.sh")],
             env={**os.environ, "SCRAPE_URL": f"{self.url}/weather/"},
@@ -93,4 +97,27 @@ class TestScrapeScript(SimpleTestCase):
 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("SCRAPE_TOKEN is not set", result.stderr)
+        self.assertEqual(self.requests, [])
+
+    def test_env_in_the_app_folder__is_still_read(self) -> None:
+        result = self.run_script(
+            "SCRAPE_TOKEN=secret",
+            f"HEALTHCHECK_URL={self.url}/ping",
+            env_dir=self.project,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.requests, [SCRAPE, PING])
+
+    def test_no_env_file__exits_with_an_error_without_scraping(self) -> None:
+        result = subprocess.run(
+            ["bash", str(self.project / "scripts" / "scrape.sh")],
+            env={**os.environ, "SCRAPE_URL": f"{self.url}/weather/"},
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+        )
+
+        self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.requests, [])
