@@ -29,10 +29,10 @@ class Bulletin(models.Model):
     date = models.DateField()
     published_time = models.DateTimeField()
     # Update times of the first and newest feeds this Bulletin appeared in
-    first_seen_at = models.DateTimeField(db_index=True, db_column="updated_time")
+    first_seen_at = models.DateTimeField(db_index=True)
     last_seen_at = models.DateTimeField(db_index=True)
     category = models.CharField(max_length=20, choices=Category.choices)
-    text = models.TextField(db_column="summary")
+    text = models.TextField()
 
     # Blank for anything that is not a Marine warning, so it stays in the unique key
     warning_status = models.CharField(
@@ -49,9 +49,7 @@ class Bulletin(models.Model):
     peak_wind_speed_knots = models.FloatField(null=True, blank=True)
     peak_wind_direction = models.CharField(max_length=32, null=True, blank=True)
     peak_wind_when = models.CharField(max_length=100, blank=True, default="")
-    peak_wave_height_m = models.FloatField(
-        null=True, blank=True, db_column="max_wave_height_m"
-    )
+    peak_wave_height_m = models.FloatField(null=True, blank=True)
 
     visibility_text = models.CharField(max_length=255, null=True, blank=True)
 
@@ -59,8 +57,6 @@ class Bulletin(models.Model):
     weather_canada_id = models.CharField(max_length=255)
 
     class Meta:
-        # Named before the model was renamed from WeatherReport
-        db_table = "weather_tracker_weatherreport"
         constraints = [
             models.UniqueConstraint(
                 fields=["region", "report_type", "warning_status", "published_time"],
