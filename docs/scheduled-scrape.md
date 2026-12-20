@@ -8,7 +8,7 @@ The task runs the copy of the script in the deployed repo, so a deploy updates i
 
 ## Settings
 
-Both are secrets and live in `django_weather_tracker/.env` on the server, without quotes:
+Both are secrets and live in `.env` at the root of the deployed repo, `/var/www/sites/mysite/.env`, without quotes:
 
 - `SCRAPE_TOKEN`: the token `POST /weather/` requires.
 - `HEALTHCHECK_URL`: the check's ping URL.
@@ -25,7 +25,11 @@ The Healthchecks.io check has a period of 30 minutes and a grace time of 1 hour.
    bash /var/www/sites/mysite/django_weather_tracker/scripts/scrape.sh
    ```
 
-4. Set the scheduled task's command to that same line.
+4. Set the scheduled task's command. Until #102, it runs the script from whichever backend folder is checked out:
+
+   ```bash
+   bash /var/www/sites/mysite/$(test -d /var/www/sites/mysite/backend && echo backend || echo django_weather_tracker)/scripts/scrape.sh
+   ```
 
 ## When an alert arrives
 
