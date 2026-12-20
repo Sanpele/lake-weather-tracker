@@ -13,4 +13,3 @@ making public to make hosting / github actions easy
 
 App: https://lake-superior-weather-tracker.vercel.app/
 
-
