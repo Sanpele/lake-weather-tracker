@@ -19,9 +19,6 @@ from weather_tracker.exceptions import ScraperError
 from weather_tracker.parsers.marine_xml_api_parser import MarineXmlAPIParser
 from weather_tracker.permissions import HasScrapeToken
 from weather_tracker.scraping_logic.weather_web_scraper import GovWeatherRequest
-from weather_tracker.serializers.weather_report_serializer import (
-    BulletinSerializer,
-)
 
 logger = structlog.get_logger(__name__)
 
@@ -30,16 +27,12 @@ CALENDAR_TIME_ZONE = ZoneInfo("America/Winnipeg")
 PAST_MAX_AGE_SECONDS = 24 * 60 * 60
 
 
-class WeatherForecastView(APIView):
+class ScrapeView(APIView):
+    """Read the marine feed and save its new Bulletins."""
+
     authentication_classes = []  # the scrape token is the only way in
     permission_classes = [HasScrapeToken]
-    http_method_names = ["get", "post"]
-
-    def get(self, request: Request) -> Response:
-        weather_dict = GovWeatherRequest().get()
-        bulletins = MarineXmlAPIParser().parse(weather_dict)
-        serializer = BulletinSerializer(bulletins, many=True)
-        return Response(serializer.data)
+    http_method_names = ["post"]
 
     def post(self, request: Request) -> Response:
         try:

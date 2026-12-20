@@ -4,7 +4,6 @@ from django.test import override_settings
 
 from weather_tracker.models import Bulletin
 from weather_tracker.tests.endpoints.helpers import (
-    EASTERN_EXTENDED,
     EASTERN_FORECAST,
     GET_REQUEST,
     SCRAPE_TOKEN,
@@ -19,7 +18,7 @@ class TestScrapeToken(WeatherEndpointTestCase):
         for method in (self.client.get, self.client.post):
             with self.subTest(method=method.__name__):
                 with patch(GET_REQUEST, return_value=feed(EASTERN_FORECAST)) as fetch:
-                    response = method("/weather/", **headers)
+                    response = method("/scrape/", **headers)
 
                 self.assertEqual(response.status_code, 403)
                 fetch.assert_not_called()
@@ -51,15 +50,14 @@ class TestScrapeToken(WeatherEndpointTestCase):
     def test_right_token__can_scrape(self) -> None:
         self.assertEqual(self.ingest(feed(EASTERN_FORECAST))["saved"], 1)
 
-    def test_right_token__can_preview_the_feed_without_saving(self) -> None:
-        with patch(GET_REQUEST, return_value=feed(EASTERN_FORECAST, EASTERN_EXTENDED)):
+    def test_get__is_not_allowed_even_with_the_right_token(self) -> None:
+        with patch(GET_REQUEST, return_value=feed(EASTERN_FORECAST)) as fetch:
             response = self.client.get(
-                "/weather/", HTTP_AUTHORIZATION=f"Bearer {SCRAPE_TOKEN}"
+                "/scrape/", HTTP_AUTHORIZATION=f"Bearer {SCRAPE_TOKEN}"
             )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.json()), 2)
-        self.assertEqual(Bulletin.objects.count(), 0)
+        self.assertEqual(response.status_code, 405)
+        fetch.assert_not_called()
 
     def test_daily_conditions__stay_public(self) -> None:
-        self.assertEqual(self.client.get("/weather-report/").status_code, 200)
+        self.assertEqual(self.client.get("/daily-conditions/").status_code, 200)

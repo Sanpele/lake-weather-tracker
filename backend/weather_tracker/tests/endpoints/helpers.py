@@ -45,9 +45,7 @@ def feed(*entries: tuple[str, ...], updated: str = FEED_UPDATED) -> str:
 @override_settings(SCRAPE_TOKEN=SCRAPE_TOKEN)
 class WeatherEndpointTestCase(TestCase):
     def scrape(self) -> HttpResponse:
-        return self.client.post(
-            "/weather/", HTTP_AUTHORIZATION=f"Bearer {SCRAPE_TOKEN}"
-        )
+        return self.client.post("/scrape/", HTTP_AUTHORIZATION=f"Bearer {SCRAPE_TOKEN}")
 
     def scrape_at(self, moment: datetime, xml: str) -> HttpResponse:
         with (
@@ -62,6 +60,6 @@ class WeatherEndpointTestCase(TestCase):
 
     def daily_conditions(self) -> dict[str, Any]:
 
-        response = self.client.get("/weather-report/")
+        response = self.client.get("/daily-conditions/")
         self.assertEqual(response.status_code, 200)
         return response.json()["daily_conditions"]

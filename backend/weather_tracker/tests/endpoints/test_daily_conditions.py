@@ -74,7 +74,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
         )
 
     def test_no_stored_bulletins__gives_both_regions_and_no_update_time(self) -> None:
-        response = self.client.get("/weather-report/").json()
+        response = self.client.get("/daily-conditions/").json()
 
         self.assertIsNone(response["updated_at"])
         self.assertEqual(
@@ -85,7 +85,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
     def test_updated_at__is_the_feeds_update_time_in_utc(self) -> None:
         self.ingest(valid_weather_api_response)
 
-        response = self.client.get("/weather-report/").json()
+        response = self.client.get("/daily-conditions/").json()
 
         self.assertEqual(response["updated_at"], "2026-02-16T15:26:57Z")
 
@@ -151,7 +151,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
 
     def test_failed_database_read__is_a_503(self) -> None:
         with patch.object(Bulletin.objects, "aggregate", side_effect=OperationalError):
-            response = self.client.get("/weather-report/")
+            response = self.client.get("/daily-conditions/")
 
         self.assertEqual(response.status_code, 503)
         self.assertFalse(response.json()["success"])

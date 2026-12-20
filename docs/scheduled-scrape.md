@@ -1,6 +1,6 @@
 # Scheduled scrape
 
-A scheduled task on PythonAnywhere runs `backend/scripts/scrape.sh` every 30 minutes. The script calls `POST /weather/`, then pings a check on [Healthchecks.io](https://healthchecks.io) if the scrape succeeded.
+A scheduled task on PythonAnywhere runs `backend/scripts/scrape.sh` every 30 minutes. The script calls `POST /scrape/`, then pings a check on [Healthchecks.io](https://healthchecks.io) if the scrape succeeded.
 
 When the pings stop, Healthchecks.io sends an email. This covers failed scrapes, the site being down, and the task not running at all.
 
@@ -10,7 +10,7 @@ The task runs the copy of the script in the deployed repo, so a deploy updates i
 
 Both are secrets and live in `.env` at the root of the deployed repo, `/var/www/sites/mysite/.env`, without quotes:
 
-- `SCRAPE_TOKEN`: the token `POST /weather/` requires.
+- `SCRAPE_TOKEN`: the token `POST /scrape/` requires.
 - `HEALTHCHECK_URL`: the check's ping URL.
 
 The Healthchecks.io check has a period of 30 minutes and a grace time of 1 hour. One or two failures in a row stay quiet, and the email arrives about 90 minutes after the last successful scrape, before the site calls its conditions Stale.

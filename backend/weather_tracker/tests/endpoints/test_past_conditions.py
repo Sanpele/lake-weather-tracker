@@ -33,7 +33,7 @@ class TestPastConditions(WeatherEndpointTestCase):
         )
 
     def report(self, at: datetime) -> dict[str, Any]:
-        response = self.client.get("/weather-report/", {"at": at.isoformat()})
+        response = self.client.get("/daily-conditions/", {"at": at.isoformat()})
         self.assertEqual(response.status_code, 200)
         return response.json()
 

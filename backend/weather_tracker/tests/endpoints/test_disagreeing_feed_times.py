@@ -28,7 +28,9 @@ class TestDisagreeingFeedTimes(WeatherEndpointTestCase):
             )
 
     def eastern_at(self, moment: datetime) -> dict[str, Any]:
-        report = self.client.get("/weather-report/", {"at": moment.isoformat()}).json()
+        report = self.client.get(
+            "/daily-conditions/", {"at": moment.isoformat()}
+        ).json()
         return report["daily_conditions"][1]
 
     def assert_whole_feed(self, eastern: dict[str, Any]) -> None:

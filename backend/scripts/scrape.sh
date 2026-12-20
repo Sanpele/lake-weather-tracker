@@ -9,7 +9,7 @@ env_file="$scripts/../../.env"
 if [[ ! -f "$env_file" ]]; then
     env_file="$scripts/../.env"
 fi
-scrape_url="${SCRAPE_URL:-https://hpseven.pythonanywhere.com/weather/}"
+scrape_url="${SCRAPE_URL:-https://hpseven.pythonanywhere.com/scrape/}"
 
 env_value() {
     local value
