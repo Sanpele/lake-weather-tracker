@@ -10,7 +10,6 @@ from weather_tracker.bulletin_interpretation import (
 )
 from weather_tracker.forecast_steps import peak_wind, read_wind_steps
 from weather_tracker.models import Bulletin, Category
-from weather_tracker.parsers.generic_parser import GenericParser
 
 
 def stored_fields(conditions: Conditions) -> dict:
@@ -45,7 +44,7 @@ def stored_fields(conditions: Conditions) -> dict:
     return fields
 
 
-class MarineXmlAPIParser(GenericParser):
+class MarineXmlAPIParser:
     # An entry with no content parses to None
     def parse(self, raw_data: dict) -> list[Bulletin | None]:
 
