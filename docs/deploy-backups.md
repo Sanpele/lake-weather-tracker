@@ -16,7 +16,7 @@ To take a backup outside a deploy, run the command from the deployed code in a P
 
 ```bash
 workon lake
-cd /var/www/sites/mysite/django_weather_tracker
+cd /var/www/sites/mysite/backend
 python manage.py backup_db
 ```
 

@@ -23,14 +23,14 @@ jobs:
         pip install tox
 
     - name: Run tests with tox
-      working-directory: ./django_weather_tracker
+      working-directory: ./backend
       run: tox -e py313
 
   frontend:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./lake_superior_fe
+        working-directory: ./frontend
 
     steps:
     - uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
       with:
         node-version: '22'
         cache: npm
-        cache-dependency-path: lake_superior_fe/package-lock.json
+        cache-dependency-path: frontend/package-lock.json
 
     - run: npm ci
     - run: npm test

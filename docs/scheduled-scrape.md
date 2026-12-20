@@ -1,6 +1,6 @@
 # Scheduled scrape
 
-A scheduled task on PythonAnywhere runs `django_weather_tracker/scripts/scrape.sh` every 30 minutes. The script calls `POST /weather/`, then pings a check on [Healthchecks.io](https://healthchecks.io) if the scrape succeeded.
+A scheduled task on PythonAnywhere runs `backend/scripts/scrape.sh` every 30 minutes. The script calls `POST /weather/`, then pings a check on [Healthchecks.io](https://healthchecks.io) if the scrape succeeded.
 
 When the pings stop, Healthchecks.io sends an email. This covers failed scrapes, the site being down, and the task not running at all.
 
@@ -22,7 +22,7 @@ The Healthchecks.io check has a period of 30 minutes and a grace time of 1 hour.
 3. Run the script by hand. It should print `"success":true`, and the check should turn green:
 
    ```bash
-   bash /var/www/sites/mysite/django_weather_tracker/scripts/scrape.sh
+   bash /var/www/sites/mysite/backend/scripts/scrape.sh
    ```
 
 4. Set the scheduled task's command. Until #102, it runs the script from whichever backend folder is checked out:

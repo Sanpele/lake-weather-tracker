@@ -4,6 +4,6 @@ repos:
     hooks:
       - id: ruff-check
         args: [--fix]
-        files: ^django_weather_tracker/
+        files: ^backend/
       - id: ruff-format
-        files: ^django_weather_tracker/
+        files: ^backend/
