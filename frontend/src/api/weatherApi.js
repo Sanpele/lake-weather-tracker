@@ -3,11 +3,11 @@ import { apiUrl } from '../constants/config'
 /**
  * Fetch Daily conditions from the backend.
  * @param {?string} at - ISO time for Past conditions, or null for the current ones
- * @returns {Promise<object>} The /weather-report/ response
+ * @returns {Promise<object>} The /daily-conditions/ response
  */
 export async function getWeather(at = null) {
   const query = at ? `?${new URLSearchParams({ at })}` : ''
-  const res = await fetch(apiUrl(`weather-report/${query}`))
+  const res = await fetch(apiUrl(`daily-conditions/${query}`))
   if (!res.ok) throw new Error('Failed to fetch weather')
   const data = await res.json()
   // An older backend ignores at and sends current conditions, which must not pass as past ones
@@ -22,7 +22,7 @@ const pastWeather = new Map()
  * Past conditions, from memory when they've been loaded before. Also used to
  * load a day in advance.
  * @param {string} at - ISO time
- * @returns {Promise<object>} The /weather-report/ response
+ * @returns {Promise<object>} The /daily-conditions/ response
  */
 export function getPastWeather(at) {
   if (!pastWeather.has(at)) {
