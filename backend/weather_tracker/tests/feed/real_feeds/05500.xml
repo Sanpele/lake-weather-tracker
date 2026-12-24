@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+ <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-ca">
+ 
+<!--
+This is a data file that is meant to be read by RSS readers or aggregators.
+See https://www.canada.ca/en/environment-climate-change/services/weather-general-tools-resources/ways-to-access-forecasts.htmlto learn more about our RSS service.
+-->
+
+ <title>Georgian Bay - Marine Weather - Environment Canada</title>
+ <link rel="related" href="https://www.weather.gc.ca/marine/index_e.html" type="text/html"/>
+ <link rel="self" href="https://www.weather.gc.ca/rss/marine/05500_e.xml" type="application/atom+xml"/>
+ <link rel="alternate" hreflang="fr-ca" href="https://www.meteo.gc.ca/rss/marine/05500_f.xml" type="application/atom+xml"/>
+ <author>
+ <name>Environment Canada</name>
+ <uri>https://www.weather.gc.ca</uri>
+ </author>
+ <updated>2026-12-23T23:28:48Z</updated>
+ <id>tag:weather.gc.ca,2013-04-16:20261223232848</id>
+ <logo>https://www.weather.gc.ca/template/gcweb/v16.5.0/assets/wmms-alt.png</logo>
+ <icon>https://www.weather.gc.ca/template/gcweb/v16.5.0/assets/favicon.ico</icon>
+ <rights>Copyright 2026, Environment Canada</rights>
+ <entry>
+ <title>GALE WARNING IN EFFECT, Northern Georgian Bay</title>
+ <link type="text/html" href="https://www.weather.gc.ca/marine/forecast_e.html?mapID=10&amp;siteID=05501#warnings"/>
+ <updated>2026-12-23T23:30:00Z</updated>
+ <published>2026-12-23T23:30:00Z</published>
+ <category term="Marine Warnings and Watches"/>
+ <summary type="html">Issued 6:30  PM EST 23 December 2026</summary>
+ <id>tag:weather.gc.ca,2013-04-16:05501_w1:20261223233000</id>
+ </entry>
+ <entry>
+ <title>Forecast for Tonight and Thursday. - Northern Georgian Bay</title>
+ <link type="text/html" href="https://www.weather.gc.ca/marine/forecast_e.html?mapID=10&amp;siteID=05501#forecast"/>
+ <updated>2026-12-23T23:30:00Z</updated>
+ <published>2026-12-23T23:30:00Z</published>
+ <category term="Marine Forecasts"/>
+ <summary type="html">Wind southeast 30 knots veering to south 30 early Thursday
+morning then increasing to southwest 40 late Thursday morning.  Rain ending near noon Thursday. Risk of thunderstorms
+overnight and Thursday morning. Flurries Thursday late in the day. Visibility 1
+mile or less in flurries.      &#60;br/>Issued 06:30  PM EST 23 December 2026</summary>
+ <id>tag:weather.gc.ca,2013-04-16:05501_regular_forecast:20261223233000</id>
+ </entry>
+ <entry>
+ <title>Waves for Tonight and Thursday. - Northern Georgian Bay</title>
+ <link type="text/html" href="https://www.weather.gc.ca/marine/forecast_e.html?mapID=10&amp;siteID=05501#forecast"/>
+ <updated>2026-12-23T23:30:00Z</updated>
+ <published>2026-12-23T23:30:00Z</published>
+ <category term="Marine Forecasts"/>
+ <summary type="html">Waves 1.5 metres building to 2 this evening and to 3 to 4 near
+noon Thursday.&#60;br/>Issued 06:30  PM EST 23 December 2026</summary>
+ <id>tag:weather.gc.ca,2013-04-16:05501_waves:20261223233000</id>
+ </entry>
+ <entry>
+ <title>Extended Forecast - Northern Georgian Bay</title>
+ <link type="text/html" href="https://www.weather.gc.ca/marine/forecast_e.html?mapID=10&amp;siteID=05501#forecast"/>
+ <updated>2026-12-23T23:30:00Z</updated>
+ <published>2026-12-23T23:30:00Z</published>
+ <category term="Marine Forecasts"/>
+ <summary type="html">Friday: Wind southwest 35 knots.&#60;br/>Saturday: Wind southwest 35 knots diminishing to west
+ 20 late in the day.&#60;br/>Sunday: Wind west 15 knots diminishing to
+ light.&#60;br/>Issued 06:30  PM EST 23 December 2026</summary>
+ <id>tag:weather.gc.ca,2013-04-16:05501_extended_forecast:20261223233000</id>
+ </entry>
+ <entry>
+ <title>GALE WARNING IN EFFECT, Southern Georgian Bay</title>
+ <link type="text/html" href="https://www.weather.gc.ca/marine/forecast_e.html?mapID=10&amp;siteID=05505#warnings"/>
+ <updated>2026-12-23T23:30:00Z</updated>
+ <published>2026-12-23T23:30:00Z</published>
+ <category term="Marine Warnings and Watches"/>
+ <summary type="html">Issued 6:30  PM EST 23 December 2026</summary>
+ <id>tag:weather.gc.ca,2013-04-16:05505_w1:20261223233000</id>
+ </entry>
+ <entry>
+ <title>Forecast for Tonight and Thursday. - Southern Georgian Bay</title>
+ <link type="text/html" href="https://www.weather.gc.ca/marine/forecast_e.html?mapID=10&amp;siteID=05505#forecast"/>
+ <updated>2026-12-23T23:30:00Z</updated>
+ <published>2026-12-23T23:30:00Z</published>
+ <category term="Marine Forecasts"/>
+ <summary type="html">Wind southeast 25 knots veering to south 25 early Thursday
+morning then to southwest 30 late Thursday morning. Wind increasing to southwest
+35 near noon Thursday.  Periods of rain ending near noon Thursday. Risk of
+thunderstorms overnight and Thursday morning. Scattered flurries Thursday late
+in the day.      &#60;br/>Issued 06:30  PM EST 23 December 2026</summary>
+ <id>tag:weather.gc.ca,2013-04-16:05505_regular_forecast:20261223233000</id>
+ </entry>
+ <entry>
+ <title>Waves for Tonight and Thursday. - Southern Georgian Bay</title>
+ <link type="text/html" href="https://www.weather.gc.ca/marine/forecast_e.html?mapID=10&amp;siteID=05505#forecast"/>
+ <updated>2026-12-23T23:30:00Z</updated>
+ <published>2026-12-23T23:30:00Z</published>
+ <category term="Marine Forecasts"/>
+ <summary type="html">Waves 1 to 1.5 metres building to 2 late overnight and to 2 to 3
+Thursday afternoon.&#60;br/>Issued 06:30  PM EST 23 December 2026</summary>
+ <id>tag:weather.gc.ca,2013-04-16:05505_waves:20261223233000</id>
+ </entry>
+ <entry>
+ <title>Extended Forecast - Southern Georgian Bay</title>
+ <link type="text/html" href="https://www.weather.gc.ca/marine/forecast_e.html?mapID=10&amp;siteID=05505#forecast"/>
+ <updated>2026-12-23T23:30:00Z</updated>
+ <published>2026-12-23T23:30:00Z</published>
+ <category term="Marine Forecasts"/>
+ <summary type="html">Friday: Wind southwest 35 knots.&#60;br/>Saturday: Wind southwest 35 knots diminishing to west
+ 20 late in the day.&#60;br/>Sunday: Wind west 15 knots diminishing to
+ light.&#60;br/>Issued 06:30  PM EST 23 December 2026</summary>
+ <id>tag:weather.gc.ca,2013-04-16:05505_extended_forecast:20261223233000</id>
+ </entry>
+ </feed>
+

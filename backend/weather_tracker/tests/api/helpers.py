@@ -5,6 +5,8 @@ from unittest.mock import patch
 from django.http import HttpResponse
 from django.test import TestCase, override_settings
 
+from weather_tracker.feed.feeds import LAKE_SUPERIOR
+
 SCRAPE_TOKEN = "test-scrape-token"
 GET_REQUEST = "weather_tracker.feed.fetch.get_request"
 ISSUE_LINE = "&#60;br/>Issued 10:30  AM EDT 16 June 2026"
@@ -44,6 +46,15 @@ def feed(*entries: tuple[str, ...], updated: str = FEED_UPDATED) -> str:
 
 @override_settings(SCRAPE_TOKEN=SCRAPE_TOKEN)
 class WeatherEndpointTestCase(TestCase):
+    """Scrapes only Lake Superior's Feed, unless a test lists other Feeds."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        only_superior = patch("weather_tracker.api.views.FEEDS", (LAKE_SUPERIOR,))
+        only_superior.start()
+        cls.addClassCleanup(only_superior.stop)
+
     def scrape(self) -> HttpResponse:
         return self.client.post("/scrape/", HTTP_AUTHORIZATION=f"Bearer {SCRAPE_TOKEN}")
 
