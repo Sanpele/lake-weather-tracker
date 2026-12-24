@@ -1,3 +1,4 @@
+import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
@@ -101,6 +102,21 @@ class TestSeveralFeeds(WeatherEndpointTestCase):
         )
         self.assertEqual(Bulletin.objects.get().feed, "08500")
         self.assertEqual(FeedCheck.objects.get().feed, "08500")
+
+    def test_feed_that_cannot_be_parsed__still_saves_the_feeds_after_it(
+        self,
+    ) -> None:
+        no_update_time = re.sub(r"<updated>.*?</updated>", "", feed(ONTARIO_FORECAST))
+
+        response = self.scrape_feeds(
+            {LAKE_ONTARIO: no_update_time, LAKE_SUPERIOR: feed(EASTERN_FORECAST)}
+        )
+
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(
+            response.json()["info"], "Could not read the Lake Ontario feed"
+        )
+        self.assertEqual(Bulletin.objects.get().feed, "08500")
 
     def test_one_feed_failing_to_save__keeps_none_of_its_read(self) -> None:
         real_save_list = BulletinManager.save_list
