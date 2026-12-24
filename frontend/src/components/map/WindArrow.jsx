@@ -1,25 +1,20 @@
-import {
-  getArrowArea,
-  getArrowColor,
-  getRegionBounds,
-  layOutArrows,
-  windDrift
-} from '../../utils/windUtils'
+import { getArrowColor, layOutArrows, windDrift } from '../../utils/windUtils'
 import './WindArrow.css'
 
 /**
  * Renders a grid of wind arrows filling a specific region, drifting the way the
  * wind blows and faster in stronger wind.
- * Arrows are kept to their region here, fading into the next one when blend is set,
- * and clipped to the lake by the parent's <clipPath>.
+ * Arrows are kept to their area here, which fades into the next region's when it
+ * has a fade, and clipped to the lake by the parent's <clipPath>.
+ * @param {string} regionId - Keeps this region's mask ids apart from the others'
+ * @param {object} bounds - The region's own part of the lake, where its label goes
+ * @param {object} area - Where its arrows go, from splitArrowAreas or getArrowArea
  */
-function WindArrow({ regionId, fromDirection, windSpeed, blend }) {
-  const bounds = getRegionBounds(regionId)
-  if (!bounds) return null
+function WindArrow({ regionId, bounds, area, fromDirection, windSpeed }) {
+  if (!bounds || !area) return null
 
   const color = getArrowColor(windSpeed)
   const drift = windDrift(fromDirection, windSpeed)
-  const area = getArrowArea(regionId, blend)
   const maskId = `wind-mask-${regionId}`
   const fadeId = `wind-fade-${regionId}`
 
@@ -38,7 +33,14 @@ function WindArrow({ regionId, fromDirection, windSpeed, blend }) {
           <stop offset="1" stopColor="black" />
         </linearGradient>
       )}
-      <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="649">
+      <mask
+        id={maskId}
+        maskUnits="userSpaceOnUse"
+        x={area.minX}
+        y={area.minY}
+        width={area.maxX - area.minX}
+        height={area.maxY - area.minY}
+      >
         <rect
           x={area.minX}
           y={area.minY}

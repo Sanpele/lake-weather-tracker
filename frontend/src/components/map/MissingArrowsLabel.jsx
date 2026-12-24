@@ -1,10 +1,10 @@
-import { describeMissingArrows, getRegionBounds } from '../../utils/windUtils'
+import { describeMissingArrows } from '../../utils/windUtils'
 
 /**
  * Says why a region has no wind arrows, so the empty water doesn't look broken.
+ * @param {object} bounds - The region's part of the lake, centred on
  */
-function MissingArrowsLabel({ regionId, wind }) {
-  const bounds = getRegionBounds(regionId)
+function MissingArrowsLabel({ bounds, wind }) {
   if (!bounds) return null
 
   const x = (bounds.minX + bounds.maxX) / 2
