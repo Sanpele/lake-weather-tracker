@@ -6,6 +6,8 @@ import xmltodict
 from rest_framework import status
 from rest_framework.exceptions import APIException
 
+from weather_tracker.feed.feeds import Feed
+
 REQUEST_TIMEOUT_SECONDS = 20
 
 logger = structlog.get_logger(__name__)
@@ -29,13 +31,14 @@ def get_request(url: str) -> str or None:
 
 
 class GovWeatherRequest:
-    XML_URL = "https://weather.gc.ca/rss/marine/08500_e.xml"
+    def __init__(self, feed: Feed) -> None:
+        self.feed = feed
 
     def get(self) -> dict[str, Any]:
         try:
-            weather_xml = get_request(self.XML_URL)
+            weather_xml = get_request(self.feed.url)
             weather_dict = xmltodict.parse(weather_xml)
             return weather_dict
         except Exception as e:
-            logger.error("Could not fetch the marine feed", error=str(e))
+            logger.error("Could not fetch the feed", feed=self.feed.code, error=str(e))
             raise ScraperError() from e

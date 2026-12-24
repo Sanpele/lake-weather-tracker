@@ -3,6 +3,7 @@ from unittest.mock import MagicMock, patch
 from django.test import SimpleTestCase
 from rest_framework import status
 
+from weather_tracker.feed.feeds import LAKE_SUPERIOR
 from weather_tracker.feed.fetch import GovWeatherRequest, ScraperError
 from weather_tracker.tests.testing_mocks import valid_weather_api_response
 
@@ -15,7 +16,7 @@ class TestGovWeatherRequest(SimpleTestCase):
     def test_gov_weather_request__valid_request__parses_successfully(
         self, _mock_get_request: MagicMock
     ) -> None:
-        weather_dict = GovWeatherRequest().get()
+        weather_dict = GovWeatherRequest(LAKE_SUPERIOR).get()
 
         self.assertTrue(isinstance(weather_dict, dict))
         self.assertEqual(weather_dict["feed"]["author"]["name"], "Environment Canada")
@@ -29,7 +30,7 @@ class TestGovWeatherRequest(SimpleTestCase):
     ) -> None:
 
         with self.assertRaises(ScraperError) as e:
-            GovWeatherRequest().get()
+            GovWeatherRequest(LAKE_SUPERIOR).get()
 
         self.assertTrue(isinstance(e.exception, ScraperError))
         self.assertEqual(e.exception.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)

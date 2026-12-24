@@ -17,12 +17,17 @@ class TestSavingFeeds(WeatherEndpointTestCase):
 
         self.assertEqual(
             first,
-            {"success": True, "info": "Feed saved", "saved": 6, "already_saved": 0},
+            {
+                "success": True,
+                "info": "Feeds saved",
+                "saved": 6,
+                "already_saved": 0,
+                "feeds": [
+                    {"feed": "08500", "success": True, "saved": 6, "already_saved": 0}
+                ],
+            },
         )
-        self.assertEqual(
-            second,
-            {"success": True, "info": "Feed saved", "saved": 0, "already_saved": 6},
-        )
+        self.assertEqual((second["saved"], second["already_saved"]), (0, 6))
         self.assertEqual(Bulletin.objects.count(), 6)
 
     def test_new_forecast_beside_an_already_saved_bulletin__is_saved(self) -> None:

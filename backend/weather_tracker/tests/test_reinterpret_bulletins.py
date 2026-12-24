@@ -14,7 +14,8 @@ ISSUE_LINE = "<br/>Issued 10:30  AM EDT 16 June 2026"
 
 def stored_bulletin(title: str, text: str, **fields: Any) -> Bulletin:
     defaults = {
-        "region": "undefined",
+        "feed": "08500",
+        "area": "",
         "report_type": "undefined",
         "title": title,
         "date": PUBLISHED.date(),
@@ -41,7 +42,7 @@ class TestReinterpretBulletins(TestCase):
         return stored_bulletin(
             "Waves for Today - Eastern Lake Superior",
             "Waves 1 metre.",
-            region="eastern_lake_superior",
+            area="Eastern Lake Superior",
             report_type="waves",
             peak_wave_height_m=2026.0,
         )
@@ -61,7 +62,7 @@ class TestReinterpretBulletins(TestCase):
         forecast = stored_bulletin(
             "Forecast for Today - Eastern Lake Superior",
             "Wind light becoming east 15 knots.",
-            region="eastern_lake_superior",
+            area="Eastern Lake Superior",
             report_type="detailed",
             wind_direction="east",
             wind_speed_knots=15.0,
@@ -78,13 +79,13 @@ class TestReinterpretBulletins(TestCase):
         self.assertIsNone(forecast.wind_speed_knots)
         self.assertEqual(warning.report_type, "STRONG_WIND_WARNING")
         self.assertEqual(warning.warning_status, "in_effect")
-        self.assertEqual(warning.region, "whole_lake_superior")
+        self.assertEqual(warning.area, "Lake Superior")
 
     def test_apply__fills_in_peak_wind_for_stored_forecasts(self) -> None:
         forecast = stored_bulletin(
             "Forecast for Today - Eastern Lake Superior",
             "Wind south 15 knots increasing to south 25 near noon.",
-            region="eastern_lake_superior",
+            area="Eastern Lake Superior",
             report_type="detailed",
             wind_state="reported",
             wind_direction="south",
@@ -109,11 +110,11 @@ class TestReinterpretBulletins(TestCase):
     def conflicting_bulletins(self) -> Bulletin:
 
         title = "STRONG WIND WARNING IN EFFECT, Eastern Lake Superior"
-        old = stored_bulletin(title, "", region="eastern_lake_superior")
+        old = stored_bulletin(title, "", area="Eastern Lake Superior")
         stored_bulletin(
             title,
             "",
-            region="eastern_lake_superior",
+            area="Eastern Lake Superior",
             report_type="STRONG_WIND_WARNING",
             warning_status="in_effect",
         )

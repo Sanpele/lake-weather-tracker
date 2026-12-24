@@ -3,7 +3,6 @@ from enum import Enum
 from django.db import models
 
 from weather_tracker.interpretation.bulletins import (
-    Region,
     ReportType,
     WarningStatus,
     WindState,
@@ -21,9 +20,11 @@ class Category(models.TextChoices):
 
 
 class Bulletin(models.Model):
-    """One Bulletin from the marine feed, with the Conditions read from it."""
+    """One Bulletin from a Feed, with the Conditions read from it."""
 
-    region = models.CharField(max_length=30, choices=_choices(Region))
+    # The Feed's code, and the Area as the title names it (ADR 0002)
+    feed = models.CharField(max_length=10)
+    area = models.CharField(max_length=100, blank=True, default="")
     report_type = models.CharField(max_length=40, choices=_choices(ReportType))
     title = models.CharField(max_length=255)
     date = models.DateField()
@@ -59,15 +60,22 @@ class Bulletin(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["region", "report_type", "warning_status", "published_time"],
-                name="unique_region_type_status_published",
+                fields=[
+                    "feed",
+                    "area",
+                    "report_type",
+                    "warning_status",
+                    "published_time",
+                ],
+                name="unique_feed_area_type_status_published",
             )
         ]
 
 
 class FeedCheck(models.Model):
-    """One successful read and save of the marine feed, whether or not it was new."""
+    """One successful read and save of a Feed, whether or not it was new."""
 
+    feed = models.CharField(max_length=10)
     checked_at = models.DateTimeField(db_index=True)
     # The feed's own update time, which often stays the same for hours
     feed_updated_at = models.DateTimeField()

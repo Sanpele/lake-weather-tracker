@@ -20,9 +20,14 @@ class TestFeedFailures(WeatherEndpointTestCase):
     def assert_failed_and_nothing_changed(self, response: HttpResponse) -> None:
 
         self.assertEqual(response.status_code, 502)
+        info = "Could not read the Lake Superior feed"
         self.assertEqual(
             response.json(),
-            {"success": False, "info": "Could not read the marine feed"},
+            {
+                "success": False,
+                "info": info,
+                "feeds": [{"feed": "08500", "success": False, "info": info}],
+            },
         )
         self.assertEqual(Bulletin.objects.count(), 1)
         _, eastern = self.daily_conditions()
