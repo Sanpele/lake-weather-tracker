@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/classic-map", "destination": "/index.html" }]
+}
