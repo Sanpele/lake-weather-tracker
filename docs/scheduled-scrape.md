@@ -32,8 +32,8 @@ The Healthchecks.io check has a period of 30 minutes and a grace time of 1 hour.
 Run the script by hand to see the error:
 
 - **403:** the token in `.env` is missing or wrong, or the web app needs a reload.
-- **502:** the marine feed couldn't be read.
-- **503:** the feed couldn't be saved to the database.
+- **502:** a Feed couldn't be read. The response's `info` names the first one, and `feeds` lists how each one went. The other Feeds were still saved.
+- **503:** a Feed couldn't be saved to the database. Again, the other Feeds were still saved.
 - **Success:** check that the scheduled task is still enabled.
 
 More detail is in `backend/django.log`.

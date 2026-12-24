@@ -30,13 +30,6 @@ MONTH_NAMES = [
 logger = structlog.get_logger(__name__)
 
 
-class Region(StrEnum):
-    EASTERN_LAKE_SUPERIOR = "eastern_lake_superior"
-    WESTERN_LAKE_SUPERIOR = "western_lake_superior"
-    WHOLE_LAKE = "whole_lake_superior"
-    UNDEFINED = "undefined"
-
-
 class ReportType(StrEnum):
     DETAILED = "detailed"
     WAVES = "waves"
@@ -75,7 +68,8 @@ UNKNOWN_WIND = OpeningWind(WindState.UNKNOWN)
 
 @dataclass(frozen=True)
 class Conditions:
-    region: Region
+    # The Area as the title names it, or blank when the title names none
+    area: str
     report_type: ReportType
     issued_at: datetime | None
     issued_raw: str
@@ -155,7 +149,7 @@ def interpret_bulletin(title: str, text: str) -> Conditions:
     body, issued_raw, issued_at = _split_issue_line(text)
     report_type, warning_status = _read_title(title)
     common = {
-        "region": _read_region(title),
+        "area": _read_area(title),
         "report_type": report_type,
         "issued_at": issued_at,
         "issued_raw": issued_raw,
@@ -203,15 +197,13 @@ def _read_issue_time(match: re.Match) -> datetime | None:
         return None
 
 
-def _read_region(title: str) -> Region:
-    lowered = title.lower()
-    if "western" in lowered:
-        return Region.WESTERN_LAKE_SUPERIOR
-    if "eastern" in lowered:
-        return Region.EASTERN_LAKE_SUPERIOR
-    if "lake superior" in lowered:
-        return Region.WHOLE_LAKE
-    return Region.UNDEFINED
+def _read_area(title: str) -> str:
+    # "GALE WARNING IN EFFECT, Eastern Lake Superior"
+    if warning := _WARNING_TITLE_RE.match(title):
+        return title[warning.end() :].lstrip(" ,").strip()
+    # "Extended Forecast - Lake Winnipeg - south basin": the Area may hold " - "
+    _, separator, area = title.partition(" - ")
+    return area.strip() if separator else ""
 
 
 def _read_title(title: str) -> tuple[ReportType, WarningStatus | None]:

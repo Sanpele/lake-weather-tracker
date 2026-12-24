@@ -2,7 +2,7 @@
 
 ![Tests](https://github.com/Sanpele/lake-weather-tracker/actions/workflows/tests.yml/badge.svg)
 
-Shows today's marine weather for the Great Lakes on a map: wind, waves, visibility and warnings for each region. It reads Environment Canada's marine forecasts, and covers only Lake Superior for now. You can also look back at the forecasts for earlier days.
+Shows today's marine weather for the Great Lakes on a map: wind, waves, visibility and warnings for each region. It reads Environment Canada's marine forecasts, and shows only Lake Superior for now, though it can save other lakes' Feeds too. You can also look back at the forecasts for earlier days.
 
 App: https://lake-weather-tracker.vercel.app/
 
@@ -16,7 +16,7 @@ marine feed (XML)  ──────►  POST /scrape/       saves new Bulletin
                             GET  /daily-conditions/  ───────────────────►  map and panels
 ```
 
-- **The scrape:** a scheduled task on PythonAnywhere runs `backend/scripts/scrape.sh` every 30 minutes. The script calls `POST /scrape/`, which reads the feed and saves each new Bulletin.
+- **The scrape:** a scheduled task on PythonAnywhere runs `backend/scripts/scrape.sh` every 30 minutes. The script calls `POST /scrape/`, which reads each Feed listed in `backend/weather_tracker/feed/feeds.py` and saves each new Bulletin.
 - **Daily conditions:** the frontend calls `GET /daily-conditions/` for what each region's current Bulletins say. With `?at=<ISO time>`, it gets the Past conditions for an earlier date instead.
 - **The backend's three parts:**
   - `feed/` fetches, parses and stores the feed.

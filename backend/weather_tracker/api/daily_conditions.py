@@ -1,8 +1,9 @@
 """What each region's daily conditions mean when they leave the backend.
 
-Every region is always present, western first. A value the Bulletins did not
-give us is Unknown or null. A region without its own forecast, wave or extended
-Bulletin uses the Whole-lake one of that type. Wind is named by the direction it blows from.
+Only Lake Superior is shown, so a region is one of its two Areas, keeping the
+ids it had before Areas (ADR 0002). Every region is always present, western
+first. A value the Bulletins did not give us is Unknown or null. A region
+without its own forecast, wave or extended Bulletin uses the Whole-lake one of that type. Wind is named by the direction it blows from.
 wind.peak is the Peak wind, given only when it's stronger than the Opening wind.
 warnings are the region's Marine warnings that are in effect or a watch,
 including Whole-lake ones, most urgent first. Ended warnings are left out.
@@ -27,10 +28,10 @@ checked_at and stale are null for moments before we kept every feed check.
 from datetime import datetime, timedelta
 
 from weather_tracker.api.timeline import build_timeline
+from weather_tracker.feed.feeds import LAKE_SUPERIOR
 from weather_tracker.interpretation.bulletins import (
     Conditions,
     ExtendedConditions,
-    Region,
     ReportType,
     WarningStatus,
     WindState,
@@ -45,6 +46,8 @@ from weather_tracker.interpretation.steps import (
 )
 from weather_tracker.models import Bulletin
 
+SHOWN_FEED = LAKE_SUPERIOR
+
 STALE_AFTER = timedelta(hours=2)
 
 # Most urgent first. Wind warnings by strength, then the other hazards.
@@ -58,9 +61,10 @@ _WARNING_ORDER = [
 ]
 _SHOWN_STATUSES = [WarningStatus.IN_EFFECT, WarningStatus.WATCH]
 
-_REGION_NAMES = {
-    Region.WESTERN_LAKE_SUPERIOR: "Western Lake Superior",
-    Region.EASTERN_LAKE_SUPERIOR: "Eastern Lake Superior",
+# Each shown Area's region id, western first
+_REGION_IDS = {
+    "Western Lake Superior": "western_lake_superior",
+    "Eastern Lake Superior": "eastern_lake_superior",
 }
 
 
@@ -73,8 +77,8 @@ def build_daily_conditions(
         "checked_at": checked_at,
         "stale": checked_at is None or now - checked_at > STALE_AFTER,
         "daily_conditions": [
-            _region_conditions(region, name, bulletins)
-            for region, name in _REGION_NAMES.items()
+            _region_conditions(area, region_id, bulletins)
+            for area, region_id in _REGION_IDS.items()
         ],
     }
 
@@ -95,13 +99,13 @@ def build_past_conditions(
     }
 
 
-def _region_conditions(region: Region, name: str, bulletins: list[Bulletin]) -> dict:
-    # A region's own Bulletins win over Whole-lake ones
+def _region_conditions(area: str, region_id: str, bulletins: list[Bulletin]) -> dict:
+    # An Area's own Bulletins win over Whole-lake ones
     by_type = {
         r.report_type: r
-        for area in (Region.WHOLE_LAKE, region)
+        for wanted in (SHOWN_FEED.name, area)
         for r in bulletins
-        if r.region == area
+        if r.area == wanted
     }
     forecast = by_type.get(ReportType.DETAILED)
     waves = by_type.get(ReportType.WAVES)
@@ -113,7 +117,7 @@ def _region_conditions(region: Region, name: str, bulletins: list[Bulletin]) -> 
     wave_steps = read_wave_steps(waves_read.body) if waves_read else ()
 
     return {
-        "region": {"id": region.value, "name": name},
+        "region": {"id": region_id, "name": area},
         "wind": {
             "state": forecast.wind_state if forecast else WindState.UNKNOWN.value,
             "from_direction": forecast.wind_direction if forecast else None,
@@ -123,7 +127,7 @@ def _region_conditions(region: Region, name: str, bulletins: list[Bulletin]) -> 
         "peak_wave_height_m": waves.peak_wave_height_m if waves else None,
         "wave_steps": [_wave_step(s) for s in wave_steps if not s.exception],
         "visibility": forecast.visibility_text if forecast else None,
-        "warnings": _active_warnings(region, bulletins),
+        "warnings": _active_warnings(area, bulletins),
         "hazards": _hazards(forecast_read),
         "forecast_text": _bulletin_text(forecast_read),
         "wave_text": _bulletin_text(waves_read),
@@ -198,13 +202,13 @@ def _bulletin_text(conditions: Conditions | None) -> dict | None:
     return {"text": conditions.body, "issued_at": conditions.issued_at}
 
 
-def _active_warnings(region: Region, bulletins: list[Bulletin]) -> list[dict]:
+def _active_warnings(area: str, bulletins: list[Bulletin]) -> list[dict]:
     active = [
         r
         for r in bulletins
         if r.report_type in _WARNING_ORDER
         and r.warning_status in _SHOWN_STATUSES
-        and r.region in (region, Region.WHOLE_LAKE)
+        and (r.area == area or SHOWN_FEED.is_whole_lake(r.area))
     ]
     # A watch is less urgent than any warning in effect
     active.sort(
@@ -224,7 +228,7 @@ def _warning(bulletin: Bulletin) -> dict:
         "kind": kind.value,
         "name": f"{hazard} {level}",
         "status": bulletin.warning_status,
-        "whole_lake": bulletin.region == Region.WHOLE_LAKE,
+        "whole_lake": SHOWN_FEED.is_whole_lake(bulletin.area),
         "link": bulletin.link,
     }
 

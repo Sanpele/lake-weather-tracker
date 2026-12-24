@@ -1,7 +1,6 @@
 from django.test import SimpleTestCase
 
 from weather_tracker.interpretation.bulletins import (
-    Region,
     ReportType,
     WarningStatus,
     interpret_bulletin,
@@ -11,9 +10,9 @@ from weather_tracker.interpretation.bulletins import (
 class TestMarineWarnings(SimpleTestCase):
     def test_observed_titles__give_kind_status_and_area(self) -> None:
         east, west, lake = (
-            Region.EASTERN_LAKE_SUPERIOR,
-            Region.WESTERN_LAKE_SUPERIOR,
-            Region.WHOLE_LAKE,
+            "Eastern Lake Superior",
+            "Western Lake Superior",
+            "Lake Superior",
         )
         strong, gale, storm = (
             ReportType.STRONG_WIND_WARNING,
@@ -96,7 +95,7 @@ class TestMarineWarnings(SimpleTestCase):
                 west,
             ),
         ]
-        for title, report_type, status, region in cases:
+        for title, report_type, status, area in cases:
             with self.subTest(title=title):
                 conditions = interpret_bulletin(
                     title, "Issued 6:30  PM EDT 13 June 2026"
@@ -104,7 +103,7 @@ class TestMarineWarnings(SimpleTestCase):
 
                 self.assertEqual(conditions.report_type, report_type)
                 self.assertEqual(conditions.warning_status, status)
-                self.assertEqual(conditions.region, region)
+                self.assertEqual(conditions.area, area)
                 self.assertIsNotNone(conditions.issued_at)
 
     def test_issue_line_only_warning__logs_nothing(self) -> None:

@@ -21,8 +21,8 @@ from weather_tracker.models import Bulletin
 
 SAMPLES_PER_FIELD = 3
 
-# Reports sharing a region, type, warning status and publish time
-ReportKey = tuple[str, str, str | None, datetime]
+# Bulletins sharing a Feed, Area, type, warning status and publish time
+ReportKey = tuple[str, str, str, str | None, datetime]
 Plan = tuple[
     list[Bulletin],
     Counter[str],
@@ -92,7 +92,8 @@ class Command(BaseCommand):
                 changed.append(bulletin)
 
             key = (
-                bulletin.region,
+                bulletin.feed,
+                bulletin.area,
                 bulletin.report_type,
                 bulletin.warning_status,
                 bulletin.published_time,
@@ -118,7 +119,8 @@ class Command(BaseCommand):
                 self.stdout.write(f"    {sample}")
 
         self.stdout.write(f"Conflicts: {len(conflicts)}")
-        for (region, report_type, status, published), ids in conflicts.items():
+        for (feed, area, report_type, status, published), ids in conflicts.items():
             self.stdout.write(
-                f"  {region} {report_type} {status or '-'} {published}: rows {ids}"
+                f"  {feed} {area or '-'} {report_type} {status or '-'} {published}:"
+                f" rows {ids}"
             )

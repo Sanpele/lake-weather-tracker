@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 
+from weather_tracker.feed.feeds import Feed
 from weather_tracker.interpretation.bulletins import (
     Conditions,
     ForecastConditions,
@@ -15,7 +16,7 @@ from weather_tracker.models import Bulletin, Category
 def stored_fields(conditions: Conditions) -> dict:
     """The Bulletin fields that come from a Bulletin's Conditions."""
     fields = {
-        "region": conditions.region.value,
+        "area": conditions.area,
         "report_type": conditions.report_type.value,
         "warning_status": "",
         "wind_state": WindState.UNKNOWN.value,
@@ -45,6 +46,11 @@ def stored_fields(conditions: Conditions) -> dict:
 
 
 class MarineXmlAPIParser:
+    """Reads one Feed's XML into its Bulletins."""
+
+    def __init__(self, feed: Feed) -> None:
+        self.feed = feed
+
     # An entry with no content parses to None
     def parse(self, raw_data: dict) -> list[Bulletin | None]:
 
@@ -82,6 +88,7 @@ class MarineXmlAPIParser:
         text = entry_dict.get("summary", {}).get("#text", "")
 
         return Bulletin(
+            feed=self.feed.code,
             title=title,
             date=seen_at.date(),
             published_time=entry_dict.get("published"),

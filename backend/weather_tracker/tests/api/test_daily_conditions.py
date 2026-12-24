@@ -1,8 +1,8 @@
 from unittest.mock import patch
 
 from django.db import OperationalError
+from django.db.models import QuerySet
 
-from weather_tracker.models import Bulletin
 from weather_tracker.tests.api.helpers import WeatherEndpointTestCase, feed
 from weather_tracker.tests.testing_mocks import valid_weather_api_response
 
@@ -150,7 +150,7 @@ class TestDailyConditions(WeatherEndpointTestCase):
         self.assertEqual(western["peak_wave_height_m"], 2.0)
 
     def test_failed_database_read__is_a_503(self) -> None:
-        with patch.object(Bulletin.objects, "aggregate", side_effect=OperationalError):
+        with patch.object(QuerySet, "aggregate", side_effect=OperationalError):
             response = self.client.get("/daily-conditions/")
 
         self.assertEqual(response.status_code, 503)

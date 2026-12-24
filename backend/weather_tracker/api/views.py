@@ -11,10 +11,12 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from weather_tracker.api.daily_conditions import (
+    SHOWN_FEED,
     build_daily_conditions,
     build_past_conditions,
 )
 from weather_tracker.api.permissions import HasScrapeToken
+from weather_tracker.feed.feeds import FEEDS, Feed
 from weather_tracker.feed.fetch import GovWeatherRequest, ScraperError
 from weather_tracker.feed.parse import MarineXmlAPIParser
 from weather_tracker.feed.store import BulletinManager
@@ -27,43 +29,69 @@ PAST_MAX_AGE_SECONDS = 24 * 60 * 60
 
 
 class ScrapeView(APIView):
-    """Read the marine feed and save its new Bulletins."""
+    """Read each Feed and save its new Bulletins.
+
+    A Feed that fails doesn't stop the others being saved, but the scrape still
+    fails so the missed-scrape alert fires. Its status is the first failure's.
+    """
 
     authentication_classes = []  # the scrape token is the only way in
     permission_classes = [HasScrapeToken]
     http_method_names = ["post"]
 
     def post(self, request: Request) -> Response:
-        try:
-            weather_dict = GovWeatherRequest().get()
-            bulletins = MarineXmlAPIParser().parse(weather_dict)
-        except ScraperError:
-            bulletins = []
-        if not bulletins:
-            logger.error("Could not read the marine feed")
+        results = [_scrape_feed(feed) for feed in FEEDS]
+        feeds = [body for _, body in results]
+        failures = [(code, body) for code, body in results if not body["success"]]
+        if failures:
+            code, first = failures[0]
             return Response(
-                {"success": False, "info": "Could not read the marine feed"},
-                status=status.HTTP_502_BAD_GATEWAY,
-            )
-
-        try:
-            manager = BulletinManager()
-            saved, already_saved = manager.save_list(bulletins)
-            manager.record_feed_check(bulletins[0].first_seen_at)
-        except DatabaseError:
-            logger.exception("Could not save the marine feed")
-            return Response(
-                {"success": False, "info": "Could not save the feed"},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                {"success": False, "info": first["info"], "feeds": feeds},
+                status=code,
             )
         return Response(
             {
                 "success": True,
-                "info": "Feed saved",
-                "saved": saved,
-                "already_saved": already_saved,
+                "info": "Feeds saved",
+                "saved": sum(body["saved"] for body in feeds),
+                "already_saved": sum(body["already_saved"] for body in feeds),
+                "feeds": feeds,
             }
         )
+
+
+def _scrape_feed(feed: Feed) -> tuple[int, dict]:
+    """Read and save one Feed, as (HTTP status, outcome)."""
+    try:
+        weather_dict = GovWeatherRequest(feed).get()
+        bulletins = MarineXmlAPIParser(feed).parse(weather_dict)
+    except ScraperError:
+        bulletins = []
+    if not bulletins:
+        logger.error("Could not read the feed", feed=feed.code)
+        return status.HTTP_502_BAD_GATEWAY, {
+            "feed": feed.code,
+            "success": False,
+            "info": f"Could not read the {feed.name} feed",
+        }
+
+    try:
+        saved, already_saved = BulletinManager(feed.code).save_feed(
+            bulletins, bulletins[0].first_seen_at
+        )
+    except DatabaseError:
+        logger.exception("Could not save the feed", feed=feed.code)
+        return status.HTTP_503_SERVICE_UNAVAILABLE, {
+            "feed": feed.code,
+            "success": False,
+            "info": f"Could not save the {feed.name} feed",
+        }
+    return status.HTTP_200_OK, {
+        "feed": feed.code,
+        "success": True,
+        "saved": saved,
+        "already_saved": already_saved,
+    }
 
 
 class DailyConditionsView(APIView):
@@ -87,7 +115,7 @@ class DailyConditionsView(APIView):
         logger.info("Daily conditions", at=at and at.isoformat())
 
         try:
-            manager = BulletinManager()
+            manager = BulletinManager(SHOWN_FEED.code)
             conditions = self._past(manager, at) if at else self._current(manager, now)
             first_feed = manager.first_feed()
         except DatabaseError:
