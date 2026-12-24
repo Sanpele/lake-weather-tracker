@@ -20,4 +20,11 @@ class Feed:
 
 LAKE_SUPERIOR = Feed("08500", "Lake Superior")
 
-FEEDS: tuple[Feed, ...] = (LAKE_SUPERIOR,)
+# Saved before any screen shows them, so their history starts early (#68)
+FEEDS: tuple[Feed, ...] = (
+    LAKE_SUPERIOR,
+    Feed("08200", "Lake Ontario"),
+    Feed("07500", "Lake Erie"),
+    Feed("07600", "Lake Huron"),
+    Feed("05500", "Georgian Bay"),
+)
