@@ -64,8 +64,13 @@ def _scrape_feed(feed: Feed) -> tuple[int, dict]:
     """Read and save one Feed, as (HTTP status, outcome)."""
     try:
         weather_dict = GovWeatherRequest(feed).get()
-        bulletins = MarineXmlAPIParser(feed).parse(weather_dict)
     except ScraperError:
+        weather_dict = None
+    try:
+        bulletins = MarineXmlAPIParser(feed).parse(weather_dict) if weather_dict else []
+    except Exception:
+        # Any surprise in one Feed's shape must not stop the Feeds after it
+        logger.exception("Could not parse the feed", feed=feed.code)
         bulletins = []
     if not bulletins:
         logger.error("Could not read the feed", feed=feed.code)
