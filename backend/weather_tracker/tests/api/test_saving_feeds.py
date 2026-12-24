@@ -86,3 +86,14 @@ class TestSavingFeeds(WeatherEndpointTestCase):
 
         self.assertTrue(result["success"])
         self.assertEqual(Bulletin.objects.count(), 2)
+
+    def test_empty_entry__is_skipped_and_the_rest_of_the_feed_saved(self) -> None:
+        # An empty entry first, so the feed check can't take its time from it
+        xml = feed(EASTERN_FORECAST).replace("<entry>", "<entry/><entry>", 1)
+
+        result = self.ingest(xml)
+
+        self.assertTrue(result["success"])
+        self.assertEqual((result["saved"], result["already_saved"]), (1, 0))
+        _, eastern = self.daily_conditions()
+        self.assertEqual(eastern["wind"]["from_direction"], "south")

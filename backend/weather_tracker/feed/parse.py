@@ -51,28 +51,21 @@ class MarineXmlAPIParser:
     def __init__(self, feed: Feed) -> None:
         self.feed = feed
 
-    # An entry with no content parses to None
-    def parse(self, raw_data: dict) -> list[Bulletin | None]:
+    def parse(self, raw_data: dict) -> list[Bulletin]:
 
         bulletins = self.parse_feed(raw_data)
 
         return bulletins
 
-    def parse_feed(self, raw_feed: dict) -> list[Bulletin | None]:
+    def parse_feed(self, raw_feed: dict) -> list[Bulletin]:
         main_data = raw_feed.get("feed") or {}
         entry_list = main_data.get("entry", [])
         if isinstance(entry_list, dict):  # xmltodict gives a lone entry unwrapped
             entry_list = [entry_list]
 
-        bulletins = [
-            self.parse_entry(
-                main_data,
-                entry,
-            )
-            for entry in entry_list
-        ]
-
-        return bulletins
+        # An entry with no content, such as <entry/>, has no Bulletin and is skipped
+        entries = (self.parse_entry(main_data, entry) for entry in entry_list)
+        return [bulletin for bulletin in entries if bulletin is not None]
 
     def parse_entry(self, main_data: dict, entry_dict: dict) -> Bulletin | None:
         if not main_data or not entry_dict:
