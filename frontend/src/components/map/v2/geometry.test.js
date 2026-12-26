@@ -25,6 +25,19 @@ describe('layOutLake', () => {
     expect(westernShare).toBeLessThan(0.7)
   })
 
+  it("labels the middle of each half of the whole lake, not of the Areas' shares", () => {
+    const { areas, height } = layOut()
+    const { [SUPERIOR_AREAS.western]: western, [SUPERIOR_AREAS.eastern]: eastern } = areas
+
+    expect(western.label.x).toBe(LAKE_WIDTH / 4)
+    expect(eastern.label.x).toBe((LAKE_WIDTH * 3) / 4)
+    // The western half of Superior lies further south than the eastern half
+    expect(western.label.y).toBeGreaterThan(height / 2)
+    expect(western.label.y).toBeLessThan(height)
+    expect(eastern.label.y).toBeGreaterThan(0)
+    expect(eastern.label.y).toBeLessThan(western.label.y)
+  })
+
   it('lets the arrows reach past the split and fade when blending', () => {
     const { [SUPERIOR_AREAS.western]: western, [SUPERIOR_AREAS.eastern]: eastern } = layOut(true).areas
 

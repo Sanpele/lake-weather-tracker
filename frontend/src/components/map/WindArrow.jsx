@@ -8,9 +8,10 @@ import './WindArrow.css'
  * has a fade, and clipped to the lake by the parent's <clipPath>.
  * @param {string} regionId - Keeps this region's mask ids apart from the others'
  * @param {object} bounds - The region's own part of the lake, where its label goes
+ * @param {{x: number, y: number}} [label] - Where its label goes instead, if not mid-bounds
  * @param {object} area - Where its arrows go, from splitArrowAreas or getArrowArea
  */
-function WindArrow({ regionId, bounds, area, fromDirection, windSpeed }) {
+function WindArrow({ regionId, bounds, label, area, fromDirection, windSpeed }) {
   if (!bounds || !area) return null
 
   const color = getArrowColor(windSpeed)
@@ -67,10 +68,10 @@ function WindArrow({ regionId, bounds, area, fromDirection, windSpeed }) {
         </g>
       </g>
 
-      {/* Wind speed label at center of region */}
+      {/* Wind speed label */}
       <text
-        x={(bounds.minX + bounds.maxX) / 2}
-        y={(bounds.minY + bounds.maxY) / 2}
+        x={label?.x ?? (bounds.minX + bounds.maxX) / 2}
+        y={label?.y ?? (bounds.minY + bounds.maxY) / 2}
         fontSize="30"
         fill={color}
         textAnchor="middle"

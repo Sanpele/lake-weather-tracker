@@ -35,6 +35,7 @@ function LakeArrows({ layout, dailyConditions }) {
           <MissingArrowsLabel
             key={conditions.region.id}
             bounds={layout.areas[conditions.region.name].bounds}
+            label={layout.areas[conditions.region.name].label}
             wind={conditions.wind}
           />
         ))}

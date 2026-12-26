@@ -31,9 +31,20 @@ function extent(geometry) {
   }
 }
 
+/** The point halfway between a lake's north and south shores at x. */
+function midLake(lakeRings, x) {
+  const shores = lakeRings.flatMap((ring) =>
+    ring.slice(1).flatMap(([x2, y2], i) => {
+      const [x1, y1] = ring[i]
+      return x1 <= x !== x2 <= x ? [y1 + ((x - x1) / (x2 - x1)) * (y2 - y1)] : []
+    })
+  )
+  return { x, y: (Math.min(...shores) + Math.max(...shores)) / 2 }
+}
+
 /**
  * Lay out one lake for the arrows: its outline as an SVG path and where each of
- * its Areas' arrows go. For now a lake has a western and an eastern Area, as
+ * its Areas' arrows and labels go. For now a lake has a western and an eastern Area, as
  * Lake Superior does; the line between them is halfway across where they overlap.
  * @param {object} outlines - The FeatureCollection from build-area-outlines.mjs
  * @param {string} lakeName - e.g. "Lake Superior"
@@ -64,6 +75,7 @@ export function layOutLake(outlines, lakeName, areaNames, blend) {
   const own = split(false)
   const arrows = split(blend)
   const bounds = ({ minX, maxX, minY, maxY }) => ({ minX, maxX, minY, maxY })
+  const lakeRings = rings(lake).map((ring) => ring.map(toLocal))
 
   return {
     width: LAKE_WIDTH,
@@ -71,12 +83,21 @@ export function layOutLake(outlines, lakeName, areaNames, blend) {
     // The corners the overlay is pinned to on the map
     northWest: [box.west, box.north],
     southEast: [box.east, box.south],
-    outlinePath: rings(lake)
-      .map((ring) => `M${ring.map((point) => toLocal(point).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`)
+    outlinePath: lakeRings
+      .map((ring) => `M${ring.map((point) => point.map((v) => v.toFixed(1)).join(' ')).join('L')}Z`)
       .join(''),
+    // Labels sit mid-lake in each half of the whole lake: the Areas stop at the border, the arrows don't
     areas: {
-      [areaNames.western]: { bounds: bounds(own.western), area: arrows.western },
-      [areaNames.eastern]: { bounds: bounds(own.eastern), area: arrows.eastern }
+      [areaNames.western]: {
+        bounds: bounds(own.western),
+        area: arrows.western,
+        label: midLake(lakeRings, LAKE_WIDTH / 4)
+      },
+      [areaNames.eastern]: {
+        bounds: bounds(own.eastern),
+        area: arrows.eastern,
+        label: midLake(lakeRings, (LAKE_WIDTH * 3) / 4)
+      }
     }
   }
 }

@@ -13,8 +13,19 @@ setWorkerUrl(workerUrl)
 
 // OpenFreeMap: no key or account. Its tiles bring their own credits.
 const STYLES = {
-  light: { label: 'Light', url: 'https://tiles.openfreemap.org/styles/positron' },
-  dark: { label: 'Dark', url: 'https://tiles.openfreemap.org/styles/dark' }
+  light: {
+    label: 'Light',
+    url: 'https://tiles.openfreemap.org/styles/positron',
+    areaColor: '#1e3a8a',
+    labelColor: '#1e3a5f'
+  },
+  // Fiord is slate blue; OpenFreeMap's own "dark" is nearly black
+  dark: {
+    label: 'Dark',
+    url: 'https://tiles.openfreemap.org/styles/fiord',
+    areaColor: '#93c5fd',
+    labelColor: '#dbeafe'
+  }
 }
 const AREA_CREDIT = 'Area outlines: Environment and Climate Change Canada'
 
@@ -52,6 +63,7 @@ const areaOpacity = (hovered, selected) => [
 function LakeMap({ dailyConditions, selectedArea, onSelectArea }) {
   const [style, setStyle] = useState('light')
   const [hovered, setHovered] = useState(null)
+  const { url, areaColor, labelColor } = STYLES[style]
 
   // Dragging and tilting can't turn the map (props above); this stops a two-finger
   // twist and Shift+arrow keys too, since the arrows assume north is up
@@ -61,11 +73,11 @@ function LakeMap({ dailyConditions, selectedArea, onSelectArea }) {
   }
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+    <div style={{ position: 'relative', width: '100%', height: '100%', '--map-label-color': labelColor }}>
       <Map
         initialViewState={{ bounds: lakeBounds(), fitBoundsOptions: { padding: 16 } }}
         maxBounds={GREAT_LAKES}
-        mapStyle={STYLES[style].url}
+        mapStyle={url}
         dragRotate={false}
         touchPitch={false}
         maxPitch={0}
@@ -82,12 +94,12 @@ function LakeMap({ dailyConditions, selectedArea, onSelectArea }) {
           <Layer
             id="area-fill"
             type="fill"
-            paint={{ 'fill-color': '#1e3a8a', 'fill-opacity': areaOpacity(hovered, selectedArea) }}
+            paint={{ 'fill-color': areaColor, 'fill-opacity': areaOpacity(hovered, selectedArea) }}
           />
           <Layer
             id="area-line"
             type="line"
-            paint={{ 'line-color': '#1e3a8a', 'line-opacity': 0.5, 'line-width': 1 }}
+            paint={{ 'line-color': areaColor, 'line-opacity': 0.5, 'line-width': 1 }}
           />
         </Source>
         <WindOverlay dailyConditions={dailyConditions} />
