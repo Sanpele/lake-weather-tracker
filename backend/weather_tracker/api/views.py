@@ -1,5 +1,4 @@
 from datetime import UTC, datetime
-from zoneinfo import ZoneInfo
 
 import structlog
 from django.db import DatabaseError
@@ -11,10 +10,12 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from weather_tracker.api.daily_conditions import (
+    CALENDAR_TIME_ZONE,
     SHOWN_FEED,
-    build_daily_conditions,
-    build_past_conditions,
+    read_current_conditions,
+    read_past_conditions,
 )
+from weather_tracker.api.interesting_weather import find_interesting_weather
 from weather_tracker.api.permissions import HasScrapeToken
 from weather_tracker.feed.feeds import FEEDS, Feed
 from weather_tracker.feed.fetch import GovWeatherRequest, ScraperError
@@ -23,7 +24,6 @@ from weather_tracker.feed.store import BulletinManager
 
 logger = structlog.get_logger(__name__)
 
-CALENDAR_TIME_ZONE = ZoneInfo("America/Winnipeg")
 # The past doesn't change, but a deploy can change how we read its Bulletins
 PAST_MAX_AGE_SECONDS = 24 * 60 * 60
 
@@ -121,7 +121,11 @@ class DailyConditionsView(APIView):
 
         try:
             manager = BulletinManager(SHOWN_FEED.code)
-            conditions = self._past(manager, at) if at else self._current(manager, now)
+            conditions = (
+                read_past_conditions(manager, at)
+                if at
+                else read_current_conditions(manager, now)
+            )
             first_feed = manager.first_feed()
         except DatabaseError:
             logger.exception("Could not read Daily conditions")
@@ -142,17 +146,24 @@ class DailyConditionsView(APIView):
             patch_cache_control(response, public=True, max_age=PAST_MAX_AGE_SECONDS)
         return response
 
-    def _current(self, manager: BulletinManager, now: datetime) -> dict:
-        return build_daily_conditions(
-            manager.current_bulletins(), manager.last_feed_check(), now
-        )
 
-    def _past(self, manager: BulletinManager, at: datetime) -> dict:
-        feed_updated_at, checked_at = manager.feed_read_by(at)
-        bulletins = (
-            manager.bulletins_in_feed(feed_updated_at) if feed_updated_at else []
-        )
-        return build_past_conditions(bulletins, feed_updated_at, checked_at, at)
+class InterestingWeatherView(APIView):
+    """The saved forecasts with the strongest wind and the highest waves."""
+
+    http_method_names = ["get"]
+
+    def get(self, request: Request) -> Response:
+        try:
+            weather = find_interesting_weather(
+                BulletinManager(SHOWN_FEED.code), timezone.now()
+            )
+        except DatabaseError:
+            logger.exception("Could not read Interesting weather")
+            return Response(
+                {"success": False, "info": "Weather data is unavailable"},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        return Response({"success": True, **weather})
 
 
 def _parse_moment(text: str) -> datetime | None:
