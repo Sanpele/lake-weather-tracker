@@ -15,6 +15,14 @@ describe('PastDayBanner', () => {
     expect(html).toContain('Back to today')
   })
 
+  it("doesn't call a forecast from earlier today another day", () => {
+    const now = new Date().toISOString()
+    const html = renderToStaticMarkup(<PastDayBanner at={now} data={null} onBackToToday={() => {}} />)
+
+    expect(html).toContain('since updated')
+    expect(html).not.toContain('not today')
+  })
+
   it('adds what is uncertain about the conditions', () => {
     const html = render({ at: AT, updated_at: AT, checked_at: null, stale: null })
 

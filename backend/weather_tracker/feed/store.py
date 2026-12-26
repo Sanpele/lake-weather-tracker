@@ -84,6 +84,24 @@ class BulletinManager:
         ]
         return max((f for f in feeds if f), default=None), None
 
+    def showing_from(self, first_seen_at: datetime) -> datetime:
+        """The first whole minute feed_read_by finds the read that began at this time.
+
+        That is when we checked the Feed or, before we kept every feed check, the
+        Feed's own update time.
+        """
+        kept_since = self.checks.aggregate(oldest=Min("checked_at"))["oldest"]
+        shown_at = first_seen_at
+        if kept_since and first_seen_at >= kept_since:
+            shown_at = (
+                self.checks.filter(feed_updated_at__gte=first_seen_at).aggregate(
+                    first=Min("checked_at")
+                )["first"]
+                or first_seen_at
+            )
+        whole_minute = shown_at.replace(second=0, microsecond=0)
+        return whole_minute + timedelta(minutes=whole_minute != shown_at)
+
     def bulletins_in_feed(self, feed_updated_at: datetime) -> list[Bulletin]:
         """The Bulletins that were in the read with this update time, oldest first."""
         return list(

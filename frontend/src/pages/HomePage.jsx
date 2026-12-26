@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import DayPicker from '../components/calendar/DayPicker'
+import InterestingWeather from '../components/calendar/InterestingWeather'
 import PastDayBanner from '../components/calendar/PastDayBanner'
 import LakeSuperiorMap from '../components/map/LakeSuperiorMap'
 import MapSection from '../components/map/MapSection'
@@ -14,11 +15,22 @@ import { CLASSIC_MAP_PATH, regionCardId } from '../utils/mapPage'
  * @param {boolean} classicMap - Show the v1 map
  */
 function HomePage({ classicMap = false }) {
-  const { today, date, at, selectDay } = useSelectedDay()
-  // Until the selected day is ready, everything below the picker stays on the old one
-  const { shownAt, data, loading, error, pending, earliestDate } = useWeather(at)
-  const { previousDay, nextDay } = useDayNavigation({ date, today, earliestDate, pending, selectDay })
   const [selectedArea, setSelectedArea] = useState(null)
+  const { today, date, at, selection, selectDay: showDay, selectMoment } = useSelectedDay()
+  // Until the selected day is ready, everything below the picker stays on the old one
+  const { shownAt, data, loading, error, pending, earliestDate } = useWeather(at, selection)
+  const selectDay = (day) => {
+    // The v1 map has no way to clear an Area that an Interesting weather entry picked out
+    if (classicMap) setSelectedArea(null)
+    showDay(day)
+  }
+  const { previousDay, nextDay } = useDayNavigation({ date, today, earliestDate, pending, selectDay })
+
+  const openInteresting = (entry) => {
+    setSelectedArea(entry.region.name)
+    if (entry.current) showDay(null)
+    else selectMoment(entry.at)
+  }
 
   const selectArea = (area) => {
     setSelectedArea(area)
@@ -41,6 +53,7 @@ function HomePage({ classicMap = false }) {
         onPrevious={previousDay}
         onNext={nextDay}
       />
+      <InterestingWeather onOpen={openInteresting} />
       {/* The outline ties the map and panel to the banner's date; the map is 60vw wide */}
       <div style={shownAt ? { outline: '3px solid #1e3a8a', minWidth: '60vw', paddingBottom: '0.5rem' } : undefined}>
         {shownAt && <PastDayBanner at={shownAt} data={data} onBackToToday={() => selectDay(null)} />}
@@ -52,7 +65,7 @@ function HomePage({ classicMap = false }) {
         <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.8rem' }}>
           <a href={classicMap ? '/' : CLASSIC_MAP_PATH}>{classicMap ? 'Back to the new map' : 'Classic map'}</a>
         </p>
-        <WeatherPanel data={data} loading={loading} error={error} selectedArea={classicMap ? null : selectedArea} />
+        <WeatherPanel data={data} loading={loading} error={error} selectedArea={selectedArea} />
       </div>
     </main>
   )

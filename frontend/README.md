@@ -11,9 +11,9 @@ See the main README for how to run and test it.
 ```
 src/
 ├── api/
-│   └── weatherApi.js         # Calls /daily-conditions/
+│   └── weatherApi.js         # Calls /daily-conditions/ and /interesting-weather/
 ├── components/
-│   ├── calendar/             # Day picker and the banner shown on past days
+│   ├── calendar/             # Day picker, Interesting weather, and the banner shown on past days
 │   ├── map/                  # The classic map, wind arrows, the label when arrows are missing,
 │   │   │                     # and MapSection, which picks Map v2 or the classic map
 │   │   └── v2/               # Map v2, its wind overlay, and areaOutlines.json

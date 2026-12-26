@@ -1,11 +1,12 @@
-import { formatMoment } from '../../utils/calendar'
+import { formatMoment, winnipegDate } from '../../utils/calendar'
 import { pastDayNotice } from '../../utils/freshness'
 
 /**
- * Says which past moment is on screen, and that it isn't today.
+ * Says which past moment is on screen, and that it isn't today's current forecast.
  */
 function PastDayBanner({ at, data, onBackToToday }) {
   const notice = data && pastDayNotice(data)
+  const isToday = winnipegDate(new Date(at)) === winnipegDate(new Date())
 
   return (
     <div
@@ -19,7 +20,7 @@ function PastDayBanner({ at, data, onBackToToday }) {
         color: '#ffffff'
       }}
     >
-      Forecast as of <strong>{formatMoment(at)}</strong> (Winnipeg time) · <strong>not today</strong>{' '}
+      Forecast as of <strong>{formatMoment(at)}</strong> (Winnipeg time) · <strong>{isToday ? 'since updated' : 'not today'}</strong>{' '}
       <button
         type="button"
         onClick={onBackToToday}

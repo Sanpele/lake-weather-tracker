@@ -18,6 +18,7 @@ marine feed (XML)  ──────►  POST /scrape/       saves new Bulletin
 
 - **The scrape:** a scheduled task on PythonAnywhere runs `backend/scripts/scrape.sh` every 30 minutes. The script calls `POST /scrape/`, which reads each Feed listed in `backend/weather_tracker/feed/feeds.py` and saves each new Bulletin.
 - **Daily conditions:** the frontend calls `GET /daily-conditions/` for what each region's current Bulletins say. With `?at=<ISO time>`, it gets the Past conditions for an earlier date instead.
+- **Interesting weather:** `GET /interesting-weather/` lists the saved forecasts with the strongest wind and highest waves. Each has the moment to ask `/daily-conditions/` for to see it.
 - **The backend's three parts:**
   - `feed/` fetches, parses and stores the feed.
   - `interpretation/` reads what a Bulletin says, with no Django or XML.
