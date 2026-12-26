@@ -18,17 +18,17 @@ function LakeArrows({ layout, dailyConditions }) {
           <path d={layout.outlinePath} clipRule="evenodd" />
         </clipPath>
       </defs>
-      <g clipPath="url(#lake-clip-v2)">
-        {placed.filter(hasWindArrows).map((conditions) => (
-          <WindArrow
-            key={conditions.region.id}
-            regionId={`v2-${conditions.region.id}`}
-            {...layout.areas[conditions.region.name]}
-            fromDirection={conditions.wind.from_direction}
-            windSpeed={conditions.wind.speed_knots}
-          />
-        ))}
-      </g>
+      {placed.filter(hasWindArrows).map((conditions) => (
+        <WindArrow
+          key={conditions.region.id}
+          lakeClip="lake-clip-v2"
+          regionId={`v2-${conditions.region.id}`}
+          {...layout.areas[conditions.region.name]}
+          fromDirection={conditions.wind.from_direction}
+          windSpeed={conditions.wind.speed_knots}
+          peak={conditions.wind.peak}
+        />
+      ))}
       {placed
         .filter((conditions) => !hasWindArrows(conditions))
         .map((conditions) => (

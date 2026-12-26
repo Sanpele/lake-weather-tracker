@@ -604,17 +604,19 @@ function LakeSuperiorMap({ dailyConditions }) {
           <path fill="#F5FAFB" d={ISLAND_PATH_1} />
           <path fill="#F4F9FB" d={ISLAND_PATH_2} />
 
-          {/* Wind arrows — clipped to lake shape */}
+          {/* Wind arrows, clipped to lake shape, and their labels */}
           {dailyConditions && dailyConditions.length > 0 && (
-            <g clipPath="url(#lake-clip)" style={{ pointerEvents: 'none' }}>
+            <g style={{ pointerEvents: 'none' }}>
               {dailyConditions.filter(hasWindArrows).map((conditions) => (
                 <WindArrow
                   key={conditions.region.id}
+                  lakeClip="lake-clip"
                   regionId={conditions.region.id}
                   bounds={getRegionBounds(conditions.region.id)}
                   area={getArrowArea(conditions.region.id, !hasSameWind(dailyConditions))}
                   fromDirection={conditions.wind.from_direction}
                   windSpeed={conditions.wind.speed_knots}
+                  peak={conditions.wind.peak}
                 />
               ))}
             </g>

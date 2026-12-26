@@ -76,10 +76,19 @@ export function describeWind(wind) {
   const opening = describeWindValue(wind)
   if (!wind.peak) return opening
 
-  const { from_direction: direction, speed_knots: speed, when } = wind.peak
+  const { from_direction: direction } = wind.peak
   // The direction is only repeated when the wind turns
   const turned = direction && direction !== wind.from_direction ? `${direction} ` : ''
-  return `${opening}, rising to ${turned}${speed} kt${when ? ` ${when}` : ''}`
+  return `${opening}, rising to ${turned}${describePeak(wind.peak)}`
+}
+
+/**
+ * A Peak wind's speed and when it's due, e.g. "45 kt this evening"
+ * @param {{speed_knots: number, when: string}} peak
+ * @returns {string} Display text
+ */
+export function describePeak({ speed_knots: speed, when }) {
+  return `${speed} kt${when ? ` ${when}` : ''}`
 }
 
 /**

@@ -38,6 +38,16 @@ describe('LakeArrows', () => {
     expect(html).not.toContain('wind-mask-v2-eastern_lake_superior')
   })
 
+  it('labels a Peak wind under the Opening wind', () => {
+    const peak = { from_direction: 'west', speed_knots: 45, when: 'this evening' }
+    const html = render(
+      region('Eastern Lake Superior', { state: 'reported', from_direction: 'west', speed_knots: 30, peak })
+    )
+
+    expect(html).toContain('30 kt')
+    expect(html).toContain('45 kt this evening')
+  })
+
   it('leaves out an Area the map has no outline for', () => {
     const html = render(region('Eastern Lake Erie', { state: 'reported', from_direction: 'west', speed_knots: 20 }))
 
