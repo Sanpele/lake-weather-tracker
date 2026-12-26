@@ -1,23 +1,27 @@
-import { getArrowColor, layOutArrows, windDrift } from '../../utils/windUtils'
+import { describePeak, getArrowColor, layOutArrows, windDrift } from '../../utils/windUtils'
 import './WindArrow.css'
 
 /**
  * Renders a grid of wind arrows filling a specific region, drifting the way the
  * wind blows and faster in stronger wind.
  * Arrows are kept to their area here, which fades into the next region's when it
- * has a fade, and clipped to the lake by the parent's <clipPath>.
+ * has a fade, and to the lake. The label isn't, so the shore can't cut it off.
+ * @param {string} lakeClip - The id of the lake's <clipPath>
  * @param {string} regionId - Keeps this region's mask ids apart from the others'
  * @param {object} bounds - The region's own part of the lake, where its label goes
  * @param {{x: number, y: number}} [label] - Where its label goes instead, if not mid-bounds
  * @param {object} area - Where its arrows go, from splitArrowAreas or getArrowArea
+ * @param {?object} peak - The Peak wind, labelled under the Opening wind the arrows show
  */
-function WindArrow({ regionId, bounds, label, area, fromDirection, windSpeed }) {
+function WindArrow({ lakeClip, regionId, bounds, label, area, fromDirection, windSpeed, peak }) {
   if (!bounds || !area) return null
 
   const color = getArrowColor(windSpeed)
   const drift = windDrift(fromDirection, windSpeed)
   const maskId = `wind-mask-${regionId}`
   const fadeId = `wind-fade-${regionId}`
+
+  const labelX = label?.x ?? (bounds.minX + bounds.maxX) / 2
 
   return (
     <g>
@@ -50,7 +54,7 @@ function WindArrow({ regionId, bounds, label, area, fromDirection, windSpeed }) 
           fill={area.fade ? `url(#${fadeId})` : 'white'}
         />
       </mask>
-      <g mask={`url(#${maskId})`}>
+      <g clipPath={`url(#${lakeClip})`} mask={`url(#${maskId})`}>
         <g
           className={drift.seconds ? 'wind-drift' : undefined}
           style={{
@@ -68,17 +72,25 @@ function WindArrow({ regionId, bounds, label, area, fromDirection, windSpeed }) 
         </g>
       </g>
 
-      {/* Wind speed label */}
+      {/* Wind speed label, outlined so it reads over arrows of its own colour */}
       <text
-        x={label?.x ?? (bounds.minX + bounds.maxX) / 2}
+        x={labelX}
         y={label?.y ?? (bounds.minY + bounds.maxY) / 2}
         fontSize="30"
         fill={color}
         textAnchor="middle"
         fontWeight="bold"
-        style={{ textShadow: '0 0 3px rgba(0,0,0,0.8)' }}
+        stroke="#1f2937"
+        strokeWidth="6"
+        strokeLinejoin="round"
+        paintOrder="stroke"
       >
         {windSpeed} kt
+        {peak && (
+          <tspan x={labelX} dy="26" fontSize="19" fill={getArrowColor(peak.speed_knots)}>
+            {describePeak(peak)}
+          </tspan>
+        )}
       </text>
     </g>
   )

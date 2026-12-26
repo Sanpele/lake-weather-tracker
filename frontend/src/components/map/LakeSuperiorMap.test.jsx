@@ -20,6 +20,19 @@ describe('LakeSuperiorMap', () => {
     expect(html.match(/<tspan/g)).toHaveLength(2)
   })
 
+  it('labels a Peak wind under the Opening wind, with or without arrows', () => {
+    const peak = { from_direction: 'north', speed_knots: 40, when: 'Monday morning' }
+    const html = render(
+      { state: 'reported', from_direction: 'west', speed_knots: 15, peak: { ...peak, speed_knots: 50 } },
+      { state: 'light', peak }
+    )
+
+    expect(html).toContain('15 kt')
+    expect(html).toContain('50 kt Monday morning')
+    expect(html).toContain('Light wind')
+    expect(html).toContain('40 kt Monday morning')
+  })
+
   it('tells variable wind apart from a missing forecast', () => {
     const html = render({ state: 'variable', speed_knots: 10 }, { state: 'unknown' })
 
