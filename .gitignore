@@ -47,3 +47,6 @@ npm-debug.log*
 
 # Backups
 *.bak
+
+# Downloads for frontend/scripts/build-area-outlines.mjs
+frontend/scripts/.cache/

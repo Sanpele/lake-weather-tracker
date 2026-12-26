@@ -15,12 +15,11 @@ const DIRECTION_TO_DEGREES = {
   'northwest': 315
 }
 
-// Region bounds for arrow grids (native SVG coordinates)
-// Lake split at x=590 to balance visible lake area (lake extends further east)
-const REGION_BOUNDS = {
-  eastern_lake_superior: { minX: 590, maxX: 1024, minY: 0, maxY: 649 },
-  western_lake_superior: { minX: 0, maxX: 590, minY: 0, maxY: 649 }
-}
+// The v1 map's lake, in its SVG's viewBox, split at x=590 to balance the visible
+// lake area (the lake extends further east)
+const V1_LAKE = { minX: 0, maxX: 1024, minY: 0, maxY: 649 }
+const V1_SPLIT_X = 590
+const V1_REGIONS = { western: 'western_lake_superior', eastern: 'eastern_lake_superior' }
 
 /**
  * Convert wind direction string to degrees
@@ -136,7 +135,10 @@ export function getArrowColor(windSpeed) {
  * @returns {{minX: number, maxX: number, minY: number, maxY: number}|undefined} Bounds in native SVG coordinates
  */
 export function getRegionBounds(regionId) {
-  return REGION_BOUNDS[regionId]
+  const area = getArrowArea(regionId, false)
+  if (!area) return undefined
+  const { minX, maxX, minY, maxY } = area
+  return { minX, maxX, minY, maxY }
 }
 
 // How far arrows drift each second, in SVG viewBox units, for each knot of wind
@@ -169,16 +171,29 @@ export function hasSameWind(dailyConditions) {
  * @returns {{minX: number, maxX: number, minY: number, maxY: number, fade: ?{solidX: number, clearX: number}}}
  */
 export function getArrowArea(regionId, blend) {
-  const bounds = REGION_BOUNDS[regionId]
-  if (!blend) return { ...bounds, fade: null }
+  const side = Object.keys(V1_REGIONS).find((key) => V1_REGIONS[key] === regionId)
+  return side && splitArrowAreas(V1_LAKE, V1_SPLIT_X, blend)[side]
+}
 
-  const split = REGION_BOUNDS.western_lake_superior.maxX
-  const isWestern = bounds.maxX === split
-  const west = split - BLEND_REACH
-  const east = split + BLEND_REACH
-  return isWestern
-    ? { ...bounds, maxX: east, fade: { solidX: west, clearX: east } }
-    : { ...bounds, minX: west, fade: { solidX: east, clearX: west } }
+/**
+ * A lake split at a line running north-south into western and eastern arrow
+ * areas, which reach past the line and fade into each other when blend is set
+ * @param {{minX: number, maxX: number, minY: number, maxY: number}} lake - Area to cover
+ * @param {number} splitX - Where the western area ends and the eastern begins
+ * @param {boolean} blend - Whether to reach past the line and fade
+ * @returns {{western: object, eastern: object}} Each like getArrowArea's result
+ */
+export function splitArrowAreas(lake, splitX, blend) {
+  const western = { ...lake, maxX: splitX, fade: null }
+  const eastern = { ...lake, minX: splitX, fade: null }
+  if (!blend) return { western, eastern }
+
+  const west = splitX - BLEND_REACH
+  const east = splitX + BLEND_REACH
+  return {
+    western: { ...western, maxX: east, fade: { solidX: west, clearX: east } },
+    eastern: { ...eastern, minX: west, fade: { solidX: east, clearX: west } }
+  }
 }
 
 /**

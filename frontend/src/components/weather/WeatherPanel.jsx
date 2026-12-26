@@ -3,6 +3,7 @@ import { formatTime, staleNotice } from '../../utils/freshness'
 import { describeVisibility, regionHazards } from '../../utils/hazards'
 import { describeWarning, regionWarnings } from '../../utils/warnings'
 import { describeWaveSteps } from '../../utils/waves'
+import { regionCardId } from '../../utils/mapPage'
 import { describeWind } from '../../utils/windUtils'
 import RegionMore from './RegionMore'
 import WaveLoader from './WaveLoader'
@@ -78,9 +79,10 @@ function HazardList({ hazards }) {
 
 /**
  * Displays Marine warnings, wind, waves, visibility, and weather from weather data.
+ * The card of the Area clicked on the map, if any, is picked out.
  */
 
-function WeatherPanel({ data, loading, error }) {
+function WeatherPanel({ data, loading, error, selectedArea = null }) {
   if (loading) return <div className="weather-panel"><WaveLoader /></div>
   if (error) return <div className="weather-panel weather-panel--error">{error}</div>
   if (!data || !data.daily_conditions) return null
@@ -117,10 +119,12 @@ function WeatherPanel({ data, loading, error }) {
         {data.daily_conditions.map((conditions) => (
           <div
             key={conditions.region.id}
+            id={regionCardId(conditions.region.id)}
+            aria-current={conditions.region.name === selectedArea || undefined}
             style={{
               flex: '0 1 280px',
               padding: '0.4rem',
-              border: '1px solid #ccc',
+              border: conditions.region.name === selectedArea ? '2px solid #1e3a8a' : '1px solid #ccc',
               borderRadius: 4,
               fontSize: '0.85rem'
             }}
