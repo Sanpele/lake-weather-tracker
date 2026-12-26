@@ -25,6 +25,7 @@ SCRAPE_TOKEN = env.str("SCRAPE_TOKEN", default="")
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "hpseven.pythonanywhere.com",
+    "localhost",
 ]
 
 # Application definition
