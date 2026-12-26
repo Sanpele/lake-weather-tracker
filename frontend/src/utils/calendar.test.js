@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { formatMoment, neighbourDay, pastDateFromUrl, pastMoment, urlForDate, winnipegDate } from './calendar'
+import {
+  formatMoment,
+  neighbourDay,
+  pastDateFromUrl,
+  pastMoment,
+  pastMomentFromUrl,
+  urlForDate,
+  urlForMoment,
+  winnipegDate
+} from './calendar'
 
 describe('winnipegDate', () => {
   it('is the day in Winnipeg, not in UTC', () => {
@@ -47,6 +56,33 @@ describe('pastDateFromUrl', () => {
       expect(pastDateFromUrl(search, '2026-12-19')).toBeNull()
     }
   )
+})
+
+describe('pastMomentFromUrl', () => {
+  const NOW = new Date('2026-12-19T18:00:00Z')
+
+  it('reads an exact past moment', () => {
+    expect(pastMomentFromUrl('?at=2026-03-16T15:47:00Z', NOW)).toBe('2026-03-16T15:47:00.000Z')
+  })
+
+  it.each(['', '?at=', '?at=2026-12-19T18:00:00Z', '?at=2026-12-20T00:00:00Z', '?at=2026-13-01T00:00:00Z', '?at=2026-03-16', '?at=soon'])(
+    'ignores %j',
+    (search) => {
+      expect(pastMomentFromUrl(search, NOW)).toBeNull()
+    }
+  )
+})
+
+describe('urlForMoment', () => {
+  const AT = '2026-03-16T15:47:00.000Z'
+
+  it('replaces a date, and is read back as the same moment', () => {
+    const url = urlForMoment('https://x.test/?date=2026-12-03#map', AT)
+
+    expect(new URL(url).searchParams.has('date')).toBe(false)
+    expect(pastMomentFromUrl(new URL(url).search, new Date('2026-12-19T18:00:00Z'))).toBe(AT)
+    expect(urlForDate(url, '2026-12-03')).toBe('https://x.test/?date=2026-12-03#map')
+  })
 })
 
 describe('urlForDate', () => {

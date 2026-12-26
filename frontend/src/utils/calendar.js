@@ -70,6 +70,19 @@ export function pastDateFromUrl(search, today) {
 }
 
 /**
+ * The exact past moment a page URL asks for, such as an Interesting weather entry's.
+ * @param {string} search - The URL's query string
+ * @param {Date} now
+ * @returns {?string} ISO 8601 time, or null for anything unusable
+ */
+export function pastMomentFromUrl(search, now) {
+  const at = new URLSearchParams(search).get('at') ?? ''
+  if (!/^[1-9]\d{3}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/.test(at)) return null
+  const moment = new Date(at)
+  return moment < now ? moment.toISOString() : null
+}
+
+/**
  * The day before or after the one on screen
  * @param {?string} date - YYYY-MM-DD, or null for today
  * @param {number} step - -1 for the day before, 1 for the day after
@@ -92,8 +105,21 @@ export function neighbourDay(date, step, today, earliestDate) {
  */
 export function urlForDate(href, date) {
   const url = new URL(href)
+  url.searchParams.delete('at')
   if (date) url.searchParams.set('date', date)
   else url.searchParams.delete('date')
+  return url.toString()
+}
+
+/**
+ * @param {string} href - The page's URL
+ * @param {string} at - ISO 8601 time
+ * @returns {string} The URL that opens that exact moment
+ */
+export function urlForMoment(href, at) {
+  const url = new URL(href)
+  url.searchParams.delete('date')
+  url.searchParams.set('at', at)
   return url.toString()
 }
 

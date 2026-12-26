@@ -15,6 +15,16 @@ export async function getWeather(at = null) {
   return data
 }
 
+/**
+ * Fetch the forecasts worth looking back at.
+ * @returns {Promise<{wind: object[], waves: object[]}>} The /interesting-weather/ response
+ */
+export async function getInterestingWeather() {
+  const res = await fetch(apiUrl('interesting-weather/'))
+  if (!res.ok) throw new Error('Failed to load interesting weather')
+  return res.json()
+}
+
 // Past conditions don't change, so each moment is only fetched once per visit
 const pastWeather = new Map()
 

@@ -26,9 +26,11 @@ checked_at and stale are null for moments before we kept every feed check.
 """
 
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from weather_tracker.api.timeline import build_timeline
 from weather_tracker.feed.feeds import LAKE_SUPERIOR
+from weather_tracker.feed.store import BulletinManager
 from weather_tracker.interpretation.bulletins import (
     Conditions,
     ExtendedConditions,
@@ -47,6 +49,7 @@ from weather_tracker.interpretation.steps import (
 from weather_tracker.models import Bulletin
 
 SHOWN_FEED = LAKE_SUPERIOR
+CALENDAR_TIME_ZONE = ZoneInfo("America/Winnipeg")
 
 STALE_AFTER = timedelta(hours=2)
 
@@ -66,6 +69,18 @@ _REGION_IDS = {
     "Western Lake Superior": "western_lake_superior",
     "Eastern Lake Superior": "eastern_lake_superior",
 }
+
+
+def read_current_conditions(manager: BulletinManager, now: datetime) -> dict:
+    return build_daily_conditions(
+        manager.current_bulletins(), manager.last_feed_check(), now
+    )
+
+
+def read_past_conditions(manager: BulletinManager, at: datetime) -> dict:
+    feed_updated_at, checked_at = manager.feed_read_by(at)
+    bulletins = manager.bulletins_in_feed(feed_updated_at) if feed_updated_at else []
+    return build_past_conditions(bulletins, feed_updated_at, checked_at, at)
 
 
 def build_daily_conditions(

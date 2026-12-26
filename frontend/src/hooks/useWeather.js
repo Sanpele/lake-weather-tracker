@@ -9,8 +9,9 @@ const SLOW_MS = 400
  * While a new moment loads, everything returned still describes the old one, so
  * the page swaps all at once and can't mislabel a day. shownAt says which it is.
  * @param {?string} at - ISO time for Past conditions, or null for the current ones
+ * @param {object} selection - Loads again when this changes, so picking today refreshes it
  */
-export function useWeather(at = null) {
+export function useWeather(at, selection) {
   const [result, setResult] = useState(null)
   const [slowAt, setSlowAt] = useState(undefined)
   const [earliestDate, setEarliestDate] = useState(null)
@@ -35,7 +36,7 @@ export function useWeather(at = null) {
       cancelled = true
       clearTimeout(slow)
     }
-  }, [at])
+  }, [at, selection])
 
   const pending = result?.at !== at
   if (result === null || (pending && slowAt === at)) {

@@ -18,10 +18,15 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from weather_tracker.api.views import DailyConditionsView, ScrapeView
+from weather_tracker.api.views import (
+    DailyConditionsView,
+    InterestingWeatherView,
+    ScrapeView,
+)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("scrape/", ScrapeView.as_view()),
     path("daily-conditions/", DailyConditionsView.as_view()),
+    path("interesting-weather/", InterestingWeatherView.as_view()),
 ]
