@@ -69,6 +69,10 @@ _Avoid_: Historical weather, actual conditions
 The highest wave height a wave Bulletin states anywhere in its forecast period.
 _Avoid_: Current waves, wave height
 
+**Interesting weather**:
+The saved forecasts with the strongest Peak wind or the highest Peak wave height. Forecasts shown within two days of a stronger one count as part of it. These are forecasts, not what was observed.
+_Avoid_: Storm, record, biggest forecasts
+
 **Light wind**:
 A forecast of wind too light to have a stated direction or speed. It is valid data, not missing data.
 _Avoid_: Calm, no wind
